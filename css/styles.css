@@ -1,0 +1,159 @@
+/*
+ * ============================================================================
+ * OWNER       : Member 1 — UI Structure & Styling
+ * FILE        : css/styles.css
+ * DESCRIPTION : Design tokens, layout grids, component styles, matrix table,
+ *               SVG directed graph styles, and responsive breakpoints.
+ *
+ * IMPORTANT CONTRACT:
+ * - Keep `.is-hidden`, `.visually-hidden`, `.screen`, and `.screen--active`
+ *   working as-is; js/app.js and js/visualizer.js toggle these classes.
+ * - Keep CSS variables `--color-primary` and `--color-added` on `:root`;
+ *   js/visualizer.js reads them via getComputedStyle() for SVG arrowheads.
+ *
+ * MEMBER 1 CHECKLIST:
+ * [ ] 1. Style the Welcome screen (.welcome-card, .welcome-title, .welcome-features).
+ * [ ] 2. Style the Topbar and two-column Workspace grid (.topbar, .workspace-grid, .panel).
+ * [ ] 3. Style Form controls, Mode radio cards, Checkbox rows, and Alerts.
+ * [ ] 4. Style Button variants (.btn--primary, --secondary, --outline, --ghost, --lg, --sm).
+ * [ ] 5. Style Verdict banner, Pass/Fail Badges, and 3-column Property cards.
+ * [ ] 6. Style Closure explorer tabs (.tab-btn, .is-active) and Pair chips (.pair-chip).
+ * [ ] 7. Style 0/1 Adjacency Matrix table (.matrix-table, .matrix-cell--zero/--one/--added).
+ * [ ] 8. Style SVG Directed Graph (.digraph-svg, .digraph-node-circle, .digraph-edge--original/--added).
+ * [ ] 9. Add responsive @media breakpoints (<=1120px, <=600px) and prefers-reduced-motion.
+ * ============================================================================
+ */
+
+/* -------------------- 1. DESIGN TOKENS & BASE RESET -------------------- */
+:root {
+  color-scheme: light;
+
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f4f5;
+  --color-surface-hover: #e4e4e7;
+  --color-border: #d4d4d8;
+  --color-border-soft: #e4e4e7;
+  --color-border-strong: #000000;
+
+  --color-text: #000000;
+  --color-text-muted: #52525b;
+  --color-text-subtle: #52525b;
+
+  /* Read by js/visualizer.js for SVG arrowheads */
+  --color-primary: #000000;
+  --color-primary-hover: #27272a;
+  --color-on-primary: #ffffff;
+  --color-focus-ring: #000000;
+  --color-added: #52525b;
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+}
+
+/* -------------------- 2. REQUIRED STATE UTILITIES -------------------- */
+/* Do not remove: used by js/app.js and js/visualizer.js */
+.is-hidden {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.screen {
+  display: none;
+}
+
+.screen--active {
+  display: block;
+}
+
+/* Minimal starter spacing so the page is usable while Member 1 styles it */
+.welcome-card,
+.workspace-grid {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 16px;
+}
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+/* -------------------- 3. WELCOME SCREEN -------------------- */
+/* TODO (Member 1): Center #welcome-screen.screen--active vertically and horizontally,
+   and style .welcome-card, .course-label, .welcome-title, .welcome-description,
+   .welcome-features, .feature-item (dt/dd), and .welcome-actions. */
+
+/* -------------------- 4. TOPBAR & WORKSPACE GRID -------------------- */
+/* TODO (Member 1): Style sticky .topbar, .topbar__inner, .topbar__brand,
+   and a 2-column CSS Grid for .workspace-grid (sidebar + results column). */
+
+/* -------------------- 5. FORM CONTROLS, MODE SELECTOR & ALERTS -------------------- */
+/* TODO (Member 1): Style .control-group, .control-label, .sub-panel,
+   .mode-selector, .mode-option (including :has(input:checked)), .form-control,
+   .form-control[aria-invalid="true"], .mono-input, .checkbox-row, .helper-text,
+   .alert, .alert--error, and .error-list. */
+
+/* -------------------- 6. BUTTONS -------------------- */
+/* TODO (Member 1): Style .action-bar, .btn, .btn:disabled, .btn--lg, .btn--sm,
+   .btn--primary, .btn--secondary, .btn--outline, and .btn--ghost. */
+
+/* -------------------- 7. VERDICT BANNER, BADGES & PROPERTY CARDS -------------------- */
+/* TODO (Member 1): Style .results-stack, .empty-state, .verdict-box*,
+   .badge, .badge--pass, .badge--fail, .badge--info,
+   3-column .property-grid, .property-card*, and .counterexample-list. */
+
+/* -------------------- 8. CLOSURE EXPLORER TABS & PAIR CHIPS -------------------- */
+/* TODO (Member 1): Style .closure-panel__header, .tab-group, .tab-btn,
+   .tab-btn.is-active, .closure-stats, .closure-pairs-box,
+   .pair-chip, and .pair-chip--added. */
+
+/* -------------------- 9. VISUAL PROOF GRID, MATRIX & SVG DIGRAPH -------------------- */
+/* TODO (Member 1): Style 2-column .visual-grid, .visual-card__header, .legend, .swatch*,
+   .matrix-scroll, .matrix-table (th, td, .matrix-cell--zero, .matrix-cell--one, .matrix-cell--added),
+   and SVG graph classes:
+   - .graph-container
+   - .digraph-svg
+   - .digraph-node-circle
+   - .digraph-node-label
+   - .digraph-edge--original
+   - .digraph-edge--added (dashed stroke) */
+
+/* -------------------- 10. RESPONSIVE & ACCESSIBILITY -------------------- */
+/* TODO (Member 1): Add @media (max-width: 1120px) to stack grids into 1 column,
+   @media (max-width: 600px) for mobile padding/topbar layout,
+   focus-visible outline rules, and @media (prefers-reduced-motion: reduce). */
