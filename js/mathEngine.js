@@ -1,34 +1,7 @@
 /**
- * ============================================================================
- * OWNER       : Member 3 — Discrete Math Engine
- * FILE        : js/mathEngine.js
- * MODULE      : window.RelationApp.MathEngine
- * DESCRIPTION : Pure discrete mathematics algorithms for relation properties,
- *               counterexamples, adjacency matrices, and closures (no DOM access).
- *
- * DEPENDENCIES: None (pure functions operating on `elements` and `pairs`).
- *
- * EXPORTS (consumed by Member 5 in js/app.js):
- *   - pairKey(a, b)
- *   - createPairSet(pairs)
- *   - buildAdjacencyMatrix(elements, pairs)
- *   - checkReflexive(elements, pairs)
- *   - checkSymmetric(pairs)
- *   - checkTransitive(pairs)
- *   - getReflexiveClosure(elements, pairs)
- *   - getSymmetricClosure(pairs)
- *   - getTransitiveClosure(elements, pairs)
- *   - formatVerdict(reflexive, symmetric, transitive)
- *   - formatPairSet(pairs)
- *
- * MEMBER 3 CHECKLIST:
- * [ ] 1. Implement createPairSet() and buildAdjacencyMatrix().
- * [ ] 2. Implement checkReflexive(), checkSymmetric(), and checkTransitive()
- *        with full counterexample tracking.
- * [ ] 3. Implement getReflexiveClosure() and getSymmetricClosure().
- * [ ] 4. Implement getTransitiveClosure() using Warshall's Algorithm (O(n^3)).
- * [ ] 5. Implement formatVerdict() and formatPairSet().
- * ============================================================================
+ * Pure discrete mathematics algorithms for relation properties,
+ * counterexamples, adjacency matrices, and closures (no DOM access).
+ * Module: window.RelationApp.MathEngine
  */
 
 (function (global) {
@@ -38,7 +11,6 @@
 
   /**
    * Builds a unique, collision-free lookup key for an ordered pair (a, b).
-   * Starter helper provided so all lookups stay consistent.
    *
    * @param {string} a - Source element.
    * @param {string} b - Target element.
@@ -49,18 +21,17 @@
   }
 
   /**
-   * Creates a fast O(1) lookup map of all pairs in a relation.
+   * Creates an O(1) lookup map of all pairs in a relation.
    *
    * @param {Array<{a: string, b: string}>} pairs - List of ordered pairs.
    * @returns {Object.<string, boolean>} Hash map keyed by pairKey(a, b).
    */
   function createPairSet(pairs) {
-    // TODO (Member 3):
-    // 1. Create an empty null-prototype object: var map = Object.create(null);
-    // 2. For each pair in `pairs`, set map[pairKey(pair.a, pair.b)] = true.
-    // 3. Return map.
-    void pairs;
-    return Object.create(null);
+    var map = Object.create(null);
+    for (var i = 0; i < pairs.length; i++) {
+      map[pairKey(pairs[i].a, pairs[i].b)] = true;
+    }
+    return map;
   }
 
   /**
@@ -72,14 +43,31 @@
    * @returns {boolean[][]} n x n boolean adjacency matrix.
    */
   function buildAdjacencyMatrix(elements, pairs) {
-    // TODO (Member 3):
-    // 1. Map each element to its index (0..n-1).
-    // 2. Initialize an n x n 2D array filled with `false`.
-    // 3. For each pair (a, b) in `pairs`, set matrix[indexOf[a]][indexOf[b]] = true.
-    // 4. Return matrix.
-    void elements;
-    void pairs;
-    return [];
+    var n = elements.length;
+    var indexOf = Object.create(null);
+    var matrix = [];
+
+    for (var idx = 0; idx < n; idx++) {
+      indexOf[elements[idx]] = idx;
+    }
+
+    for (var i = 0; i < n; i++) {
+      var row = [];
+      for (var j = 0; j < n; j++) {
+        row.push(false);
+      }
+      matrix.push(row);
+    }
+
+    for (var p = 0; p < pairs.length; p++) {
+      var rowIdx = indexOf[pairs[p].a];
+      var colIdx = indexOf[pairs[p].b];
+      if (rowIdx !== undefined && colIdx !== undefined) {
+        matrix[rowIdx][colIdx] = true;
+      }
+    }
+
+    return matrix;
   }
 
   /**
@@ -91,15 +79,19 @@
    * @returns {{ isValid: boolean, missingPairs: Array<{a: string, b: string}> }}
    */
   function checkReflexive(elements, pairs) {
-    // TODO (Member 3):
-    // 1. Build pairSet = createPairSet(pairs).
-    // 2. For every element `a` in `elements`, if !pairSet[pairKey(a, a)], push { a: a, b: a } to missingPairs.
-    // 3. Return { isValid: missingPairs.length === 0, missingPairs: missingPairs }.
-    void elements;
-    void pairs;
+    var pairSet = createPairSet(pairs);
+    var missingPairs = [];
+
+    for (var i = 0; i < elements.length; i++) {
+      var a = elements[i];
+      if (!pairSet[pairKey(a, a)]) {
+        missingPairs.push({ a: a, b: a });
+      }
+    }
+
     return {
-      isValid: false,
-      missingPairs: []
+      isValid: missingPairs.length === 0,
+      missingPairs: missingPairs
     };
   }
 
@@ -114,16 +106,28 @@
    * }}
    */
   function checkSymmetric(pairs) {
-    // TODO (Member 3):
-    // 1. Build pairSet = createPairSet(pairs).
-    // 2. For each pair (a, b) in `pairs`:
-    //    - Skip self-loops (a === b).
-    //    - If !pairSet[pairKey(b, a)], push { pair: { a, b }, missing: { a: b, b: a } }.
-    // 3. Return { isValid: counterexamples.length === 0, counterexamples: counterexamples }.
-    void pairs;
+    var pairSet = createPairSet(pairs);
+    var counterexamples = [];
+
+    for (var i = 0; i < pairs.length; i++) {
+      var current = pairs[i];
+
+      // Self-loops are trivially symmetric
+      if (current.a === current.b) {
+        continue;
+      }
+
+      if (!pairSet[pairKey(current.b, current.a)]) {
+        counterexamples.push({
+          pair: { a: current.a, b: current.b },
+          missing: { a: current.b, b: current.a }
+        });
+      }
+    }
+
     return {
-      isValid: false,
-      counterexamples: []
+      isValid: counterexamples.length === 0,
+      counterexamples: counterexamples
     };
   }
 
@@ -142,16 +146,37 @@
    * }}
    */
   function checkTransitive(pairs) {
-    // TODO (Member 3):
-    // 1. Build pairSet = createPairSet(pairs).
-    // 2. Loop over all pairs `first` and `second` in `pairs`.
-    // 3. Whenever first.b === second.a, check if pairSet[pairKey(first.a, second.b)] exists.
-    // 4. If missing (and not already recorded), push { first, second, missing: { a: first.a, b: second.b } }.
-    // 5. Return { isValid: counterexamples.length === 0, counterexamples: counterexamples }.
-    void pairs;
+    var pairSet = createPairSet(pairs);
+    var counterexamples = [];
+    var seenExamples = Object.create(null);
+
+    for (var i = 0; i < pairs.length; i++) {
+      var first = pairs[i];
+
+      for (var j = 0; j < pairs.length; j++) {
+        var second = pairs[j];
+
+        if (first.b === second.a) {
+          var targetKey = pairKey(first.a, second.b);
+
+          if (!pairSet[targetKey]) {
+            var traceKey = JSON.stringify([first.a, first.b, second.b]);
+            if (!seenExamples[traceKey]) {
+              seenExamples[traceKey] = true;
+              counterexamples.push({
+                first: { a: first.a, b: first.b },
+                second: { a: second.a, b: second.b },
+                missing: { a: first.a, b: second.b }
+              });
+            }
+          }
+        }
+      }
+    }
+
     return {
-      isValid: false,
-      counterexamples: []
+      isValid: counterexamples.length === 0,
+      counterexamples: counterexamples
     };
   }
 
@@ -167,15 +192,21 @@
    * }}
    */
   function getReflexiveClosure(elements, pairs) {
-    // TODO (Member 3):
-    // 1. Find all (a, a) for a in `elements` that are not already in `pairs`.
-    // 2. Return { originalPairs, addedPairs, closurePairs: originalPairs.concat(addedPairs) }.
-    void elements;
     var originalPairs = pairs.slice();
+    var pairSet = createPairSet(originalPairs);
+    var addedPairs = [];
+
+    for (var i = 0; i < elements.length; i++) {
+      var a = elements[i];
+      if (!pairSet[pairKey(a, a)]) {
+        addedPairs.push({ a: a, b: a });
+      }
+    }
+
     return {
       originalPairs: originalPairs,
-      addedPairs: [],
-      closurePairs: originalPairs
+      addedPairs: addedPairs,
+      closurePairs: originalPairs.concat(addedPairs)
     };
   }
 
@@ -190,15 +221,28 @@
    * }}
    */
   function getSymmetricClosure(pairs) {
-    // TODO (Member 3):
-    // 1. For each (a, b) in `pairs` where a !== b, if (b, a) is not in R (and not already added),
-    //    push { a: b, b: a } to addedPairs.
-    // 2. Return { originalPairs, addedPairs, closurePairs: originalPairs.concat(addedPairs) }.
     var originalPairs = pairs.slice();
+    var pairSet = createPairSet(originalPairs);
+    var addedSet = Object.create(null);
+    var addedPairs = [];
+
+    for (var i = 0; i < originalPairs.length; i++) {
+      var p = originalPairs[i];
+      if (p.a === p.b) {
+        continue;
+      }
+
+      var reverseKey = pairKey(p.b, p.a);
+      if (!pairSet[reverseKey] && !addedSet[reverseKey]) {
+        addedSet[reverseKey] = true;
+        addedPairs.push({ a: p.b, b: p.a });
+      }
+    }
+
     return {
       originalPairs: originalPairs,
-      addedPairs: [],
-      closurePairs: originalPairs
+      addedPairs: addedPairs,
+      closurePairs: originalPairs.concat(addedPairs)
     };
   }
 
@@ -215,19 +259,39 @@
    * }}
    */
   function getTransitiveClosure(elements, pairs) {
-    // TODO (Member 3):
-    // 1. Start with matrix = buildAdjacencyMatrix(elements, pairs).
-    // 2. Run Warshall's triple loop (k = intermediate vertex, i = row, j = col):
-    //      matrix[i][j] = matrix[i][j] || (matrix[i][k] && matrix[k][j]);
-    // 3. Scan matrix[row][col] === true; any pair not in original R goes into addedPairs.
-    // 4. Return { originalPairs, addedPairs, closurePairs, matrix }.
-    void elements;
+    var n = elements.length;
     var originalPairs = pairs.slice();
+    var originalSet = createPairSet(originalPairs);
+
+    var matrix = buildAdjacencyMatrix(elements, originalPairs);
+
+    // Warshall's algorithm: k = intermediate vertex
+    for (var k = 0; k < n; k++) {
+      for (var i = 0; i < n; i++) {
+        for (var j = 0; j < n; j++) {
+          matrix[i][j] = matrix[i][j] || (matrix[i][k] && matrix[k][j]);
+        }
+      }
+    }
+
+    var addedPairs = [];
+    for (var row = 0; row < n; row++) {
+      for (var col = 0; col < n; col++) {
+        if (matrix[row][col]) {
+          var source = elements[row];
+          var target = elements[col];
+          if (!originalSet[pairKey(source, target)]) {
+            addedPairs.push({ a: source, b: target });
+          }
+        }
+      }
+    }
+
     return {
       originalPairs: originalPairs,
-      addedPairs: [],
-      closurePairs: originalPairs,
-      matrix: []
+      addedPairs: addedPairs,
+      closurePairs: originalPairs.concat(addedPairs),
+      matrix: matrix
     };
   }
 
@@ -241,16 +305,43 @@
    * @returns {string} Formatted verdict text.
    */
   function formatVerdict(reflexive, symmetric, transitive) {
-    // TODO (Member 3):
-    // 1. Normalize each parameter (support both boolean and { isValid } object).
-    // 2. Build passed/failed lists and return a clear sentence such as:
-    //    - All 3 true : "The set properties is REFLEXIVE, SYMMETRIC, AND TRANSITIVE."
-    //    - All 3 false: "The set properties is NONE (Not Reflexive, Not Symmetric, and Not Transitive)."
-    //    - Mixed      : "The set properties is <PASSED> (<FAILED>)."
-    void reflexive;
-    void symmetric;
-    void transitive;
-    return "TODO (Member 3): Implement formatVerdict() in js/mathEngine.js.";
+    var isRef = typeof reflexive === "object" && reflexive !== null ? Boolean(reflexive.isValid) : Boolean(reflexive);
+    var isSym = typeof symmetric === "object" && symmetric !== null ? Boolean(symmetric.isValid) : Boolean(symmetric);
+    var isTrans = typeof transitive === "object" && transitive !== null ? Boolean(transitive.isValid) : Boolean(transitive);
+
+    var passed = [];
+    var failed = [];
+
+    if (isRef) {
+      passed.push("REFLEXIVE");
+    } else {
+      failed.push("Not Reflexive");
+    }
+
+    if (isSym) {
+      passed.push("SYMMETRIC");
+    } else {
+      failed.push("Not Symmetric");
+    }
+
+    if (isTrans) {
+      passed.push("TRANSITIVE");
+    } else {
+      failed.push("Not Transitive");
+    }
+
+    if (passed.length === 3) {
+      return "The set properties is REFLEXIVE, SYMMETRIC, AND TRANSITIVE.";
+    }
+
+    if (passed.length === 0) {
+      return "The set properties is NONE (Not Reflexive, Not Symmetric, and Not Transitive).";
+    }
+
+    var passedText = passed.length === 2 ? passed[0] + " AND " + passed[1] : passed[0];
+    var failedText = failed.length === 2 ? failed[0] + " and " + failed[1] : failed[0];
+
+    return "The set properties is " + passedText + " (" + failedText + ").";
   }
 
   /**
@@ -260,10 +351,13 @@
    * @returns {string} Formatted set string.
    */
   function formatPairSet(pairs) {
-    // TODO (Member 3):
-    // Return "{}" if empty, otherwise "{" + pairs mapped to "(a, b)" joined by ", " + "}".
-    void pairs;
-    return "{}";
+    if (!pairs || pairs.length === 0) {
+      return "{}";
+    }
+    var formatted = pairs.map(function (p) {
+      return "(" + p.a + ", " + p.b + ")";
+    });
+    return "{" + formatted.join(", ") + "}";
   }
 
   // Shared Module Export Contract (Do not rename keys)

@@ -1,27 +1,6 @@
 /**
- * ============================================================================
- * OWNER       : Member 2 — Input Parser & Validator
- * FILE        : js/parser.js
- * MODULE      : window.RelationApp.Parser
- * DESCRIPTION : Parses and validates Base Set A, Relation R, and uploaded .txt
- *               files into clean data structures for the Math Engine.
- *
- * DEPENDENCIES: None (pure string/regex parsing, no DOM access).
- *
- * EXPORTS (consumed by Member 5 in js/app.js):
- *   - parseBaseSet(rawInput)
- *   - parseRelation(rawInput)
- *   - parseAndValidate(baseSetRaw, relationRaw, autoDetect)
- *   - parseTextFileContent(rawText)
- *
- * MEMBER 2 CHECKLIST:
- * [ ] 1. Implement unwrapBraces() to validate optional outer `{ ... }`.
- * [ ] 2. Implement sortElementsNaturally() for numeric vs. lexicographic sorting.
- * [ ] 3. Implement parseBaseSet() to split, validate, and deduplicate Base Set A.
- * [ ] 4. Implement parseRelation() using a character scanner for ordered pairs (a, b).
- * [ ] 5. Implement parseAndValidate() for strict membership checks + auto-detect mode.
- * [ ] 6. Implement parseTextFileContent() to read labeled or two-line .txt files.
- * ============================================================================
+ * Input parser and validator for Base Set A, Relation R, and uploaded .txt files.
+ * Module: window.RelationApp.Parser
  */
 
 (function (global) {
@@ -43,80 +22,265 @@
    * @returns {{ ok: boolean, inner: string, error: (string|null) }} Result object.
    */
   function unwrapBraces(rawText, fieldLabel) {
-    // TODO (Member 2):
-    // 1. Trim rawText; if empty, return { ok: false, inner: "", error: fieldLabel + " cannot be empty." }.
-    // 2. Allow omitted outer braces as shorthand (when neither '{' nor '}' exists).
-    // 3. Reject mismatched braces, stray text outside '{...}', nested braces, or empty '{}'.
-    // 4. Return { ok: true, inner: <trimmed content inside braces>, error: null }.
-    return {
-      ok: false,
-      inner: "",
-      error: "TODO (Member 2): Implement unwrapBraces() for " + fieldLabel + "."
-    };
+    var trimmed = String(rawText || "").trim();
+
+    if (trimmed.length === 0) {
+      return {
+        ok: false,
+        inner: "",
+        error: fieldLabel + " cannot be empty."
+      };
+    }
+
+    var firstBrace = trimmed.indexOf("{");
+    var lastBrace = trimmed.lastIndexOf("}");
+
+    // Allow omitted outer braces as shorthand when neither brace appears
+    if (firstBrace === -1 && lastBrace === -1) {
+      return { ok: true, inner: trimmed, error: null };
+    }
+
+    if (firstBrace === -1 || lastBrace === -1 || lastBrace < firstBrace) {
+      return {
+        ok: false,
+        inner: "",
+        error: "Malformed curly braces in " + fieldLabel + ". Ensure '{' and '}' are properly paired."
+      };
+    }
+
+    var beforeOuter = trimmed.slice(0, firstBrace).trim();
+    var afterOuter = trimmed.slice(lastBrace + 1).trim();
+    if (beforeOuter.length > 0 || afterOuter.length > 0) {
+      return {
+        ok: false,
+        inner: "",
+        error: "Unexpected text outside curly braces in " + fieldLabel + "."
+      };
+    }
+
+    var inner = trimmed.slice(firstBrace + 1, lastBrace).trim();
+
+    if (inner.indexOf("{") !== -1 || inner.indexOf("}") !== -1) {
+      return {
+        ok: false,
+        inner: "",
+        error: "Nested or extra curly braces detected inside " + fieldLabel + "."
+      };
+    }
+
+    if (inner.length === 0) {
+      return {
+        ok: false,
+        inner: "",
+        error: fieldLabel + " cannot be empty ({})."
+      };
+    }
+
+    return { ok: true, inner: inner, error: null };
   }
 
   /**
-   * Sorts auto-detected elements cleanly: ascending numerically when all tokens
+   * Sorts auto-detected elements: ascending numerically when all tokens
    * are numbers, or ascending lexicographically otherwise.
    *
    * @param {string[]} tokens - Deduplicated element list.
    * @returns {string[]} Sorted copy of tokens.
    */
   function sortElementsNaturally(tokens) {
-    // TODO (Member 2):
-    // 1. Copy `tokens` (do not mutate the input array).
-    // 2. Check if every token is numeric (!isNaN(Number(token))).
-    // 3. Sort numerically (Number(a) - Number(b)) if all numeric; else a.localeCompare(b).
-    return tokens.slice();
+    var copy = tokens.slice();
+    var allNumeric = copy.every(function (token) {
+      return token !== "" && !isNaN(Number(token));
+    });
+
+    copy.sort(function (a, b) {
+      if (allNumeric) {
+        return Number(a) - Number(b);
+      }
+      return a.localeCompare(b);
+    });
+
+    return copy;
   }
 
   /**
    * Parses and validates Base Set A from user text (e.g., "{1, 2, 3, 4}" or "a, b, c").
-   * Duplicate elements should be collapsed while preserving insertion order.
+   * Duplicate elements are collapsed while preserving insertion order.
    *
    * @param {string} rawInput - Raw Base Set A text.
    * @returns {{ ok: boolean, elements: string[], errors: string[] }} Parsed set result.
    */
   function parseBaseSet(rawInput) {
-    // TODO (Member 2):
-    // 1. Call unwrapBraces(rawInput, "Base Set A").
-    // 2. Reject if '(' or ')' appears (users should enter single elements, not pairs).
-    // 3. Split by ',', trim each token, reject empty tokens (trailing/double commas),
-    //    and validate each token against VALID_TOKEN_REGEX.
-    // 4. Deduplicate tokens while preserving order and return { ok, elements, errors }.
-    void rawInput;
-    void VALID_TOKEN_REGEX;
+    var braceResult = unwrapBraces(rawInput, "Base Set A");
+    if (!braceResult.ok) {
+      return { ok: false, elements: [], errors: [braceResult.error] };
+    }
+
+    var inner = braceResult.inner;
+
+    if (inner.indexOf("(") !== -1 || inner.indexOf(")") !== -1) {
+      return {
+        ok: false,
+        elements: [],
+        errors: ["Base Set A should contain single elements (e.g., {1, 2, 3}), not ordered pairs."]
+      };
+    }
+
+    var rawTokens = inner.split(",");
+    var seen = Object.create(null);
+    var elements = [];
+    var errors = [];
+
+    for (var i = 0; i < rawTokens.length; i++) {
+      var token = rawTokens[i].trim();
+
+      if (token.length === 0) {
+        errors.push("Base Set A contains an empty element (check for extra or trailing commas).");
+        continue;
+      }
+
+      if (!VALID_TOKEN_REGEX.test(token)) {
+        errors.push(
+          "Invalid element '" + token + "' in Base Set A. Use single-token numbers or identifiers without spaces."
+        );
+        continue;
+      }
+
+      if (!seen[token]) {
+        seen[token] = true;
+        elements.push(token);
+      }
+    }
+
+    if (elements.length === 0 && errors.length === 0) {
+      errors.push("Base Set A cannot be empty.");
+    }
+
     return {
-      ok: false,
-      elements: [],
-      errors: ["TODO (Member 2): Implement parseBaseSet() in js/parser.js."]
+      ok: errors.length === 0,
+      elements: elements,
+      errors: errors
     };
   }
 
   /**
    * Parses and validates Relation R from text like "{(1, 1), (1, 2), (2, 1)}".
-   * Should catch malformed parentheses, missing/extra commas, non-pair tuples,
-   * and stray tokens. Duplicate pairs should be ignored.
+   * Catches malformed parentheses, missing/extra commas, non-pair tuples,
+   * and stray tokens while ignoring duplicate pairs.
    *
    * @param {string} rawInput - Raw Relation R text.
    * @returns {{ ok: boolean, pairs: Array<{a: string, b: string}>, errors: string[] }} Parsed pairs result.
    */
   function parseRelation(rawInput) {
-    // TODO (Member 2):
-    // 1. Call unwrapBraces(rawInput, "Relation R").
-    // 2. Scan character-by-character tracking `inTuple` and `expectCommaOrEnd`:
-    //    - Outside tuple: skip whitespace, expect '(' (or ',' when expectCommaOrEnd is true).
-    //    - Inside tuple: reject nested '(', collect chars until ')'.
-    //    - On ')': split collected content by ',', require exactly 2 non-empty tokens
-    //      matching VALID_TOKEN_REGEX.
-    //    - Deduplicate using JSON.stringify([first, second]) and push { a: first, b: second }.
-    // 3. After loop: check for unclosed '(', trailing comma, or empty relation.
-    // 4. Return { ok: errors.length === 0, pairs, errors }.
-    void rawInput;
+    var braceResult = unwrapBraces(rawInput, "Relation R");
+    if (!braceResult.ok) {
+      return { ok: false, pairs: [], errors: [braceResult.error] };
+    }
+
+    var inner = braceResult.inner;
+    var pairs = [];
+    var seenKeys = Object.create(null);
+    var errors = [];
+
+    var inTuple = false;
+    var expectCommaOrEnd = false;
+    var currentContent = "";
+    var tupleIndex = 0;
+
+    for (var i = 0; i < inner.length; i++) {
+      var ch = inner.charAt(i);
+
+      if (!inTuple) {
+        if (/\s/.test(ch)) {
+          continue;
+        }
+
+        if (expectCommaOrEnd) {
+          if (ch === ",") {
+            expectCommaOrEnd = false;
+            continue;
+          }
+          errors.push(
+            "Missing comma between ordered pairs near character position " + (i + 1) + "."
+          );
+          break;
+        }
+
+        if (ch === "(") {
+          inTuple = true;
+          currentContent = "";
+          tupleIndex += 1;
+        } else if (ch === ")") {
+          errors.push("Unexpected closing parenthesis ')' outside an ordered pair.");
+          break;
+        } else if (ch === ",") {
+          errors.push("Unexpected comma ',' before an ordered pair (check for leading or double commas).");
+          break;
+        } else {
+          errors.push(
+            "Unexpected token '" + ch + "' in Relation R. Every entry must be an ordered pair like (a, b)."
+          );
+          break;
+        }
+      } else {
+        if (ch === "(") {
+          errors.push("Nested opening parenthesis '(' inside ordered pair #" + tupleIndex + ".");
+          break;
+        }
+
+        if (ch === ")") {
+          inTuple = false;
+          expectCommaOrEnd = true;
+
+          var parts = currentContent.split(",");
+          if (parts.length !== 2) {
+            errors.push(
+              "Ordered pair #" + tupleIndex + " '(" + currentContent.trim() + ")' must contain exactly 2 elements separated by a comma."
+            );
+            continue;
+          }
+
+          var first = parts[0].trim();
+          var second = parts[1].trim();
+
+          if (first.length === 0 || second.length === 0) {
+            errors.push(
+              "Ordered pair #" + tupleIndex + " '(" + currentContent.trim() + ")' contains an empty element."
+            );
+            continue;
+          }
+
+          if (!VALID_TOKEN_REGEX.test(first) || !VALID_TOKEN_REGEX.test(second)) {
+            errors.push(
+              "Ordered pair #" + tupleIndex + " '(" + first + ", " + second + ")' contains invalid characters or spaces inside a token."
+            );
+            continue;
+          }
+
+          var key = JSON.stringify([first, second]);
+          if (!seenKeys[key]) {
+            seenKeys[key] = true;
+            pairs.push({ a: first, b: second });
+          }
+        } else {
+          currentContent += ch;
+        }
+      }
+    }
+
+    if (inTuple) {
+      errors.push("Unclosed parenthesis '(' in ordered pair #" + tupleIndex + ".");
+    } else if (errors.length === 0 && !expectCommaOrEnd) {
+      errors.push("Relation R has a trailing comma after the last ordered pair.");
+    }
+
+    if (errors.length === 0 && pairs.length === 0) {
+      errors.push("Relation R cannot be empty. Provide at least one ordered pair.");
+    }
+
     return {
-      ok: false,
-      pairs: [],
-      errors: ["TODO (Member 2): Implement parseRelation() in js/parser.js."]
+      ok: errors.length === 0,
+      pairs: pairs,
+      errors: errors
     };
   }
 
@@ -140,20 +304,66 @@
    * }} Combined validation result.
    */
   function parseAndValidate(baseSetRaw, relationRaw, autoDetect) {
-    // TODO (Member 2):
-    // 1. Parse relationRaw with parseRelation().
-    // 2. If autoDetect is true: collect unique pair.a and pair.b values and sort with sortElementsNaturally().
-    // 3. If autoDetect is false: parse baseSetRaw with parseBaseSet(), then verify
-    //    that every pair.a and pair.b in relationResult.pairs exists in Base Set A.
-    //    Push a clear error message for any element outside Base Set A.
-    // 4. Return { ok, elements, pairs, errors, autoDetected: Boolean(autoDetect) }.
-    void baseSetRaw;
-    void relationRaw;
+    var errors = [];
+    var relationResult = parseRelation(relationRaw);
+
+    if (!relationResult.ok) {
+      errors = errors.concat(relationResult.errors);
+    }
+
+    var elements = [];
+
+    if (autoDetect) {
+      if (relationResult.ok) {
+        var inferredSet = Object.create(null);
+        for (var i = 0; i < relationResult.pairs.length; i++) {
+          var pair = relationResult.pairs[i];
+          if (!inferredSet[pair.a]) {
+            inferredSet[pair.a] = true;
+            elements.push(pair.a);
+          }
+          if (!inferredSet[pair.b]) {
+            inferredSet[pair.b] = true;
+            elements.push(pair.b);
+          }
+        }
+        elements = sortElementsNaturally(elements);
+      }
+    } else {
+      var baseResult = parseBaseSet(baseSetRaw);
+      if (!baseResult.ok) {
+        errors = errors.concat(baseResult.errors);
+      } else {
+        elements = baseResult.elements;
+
+        if (relationResult.ok) {
+          var allowed = Object.create(null);
+          for (var j = 0; j < elements.length; j++) {
+            allowed[elements[j]] = true;
+          }
+
+          for (var k = 0; k < relationResult.pairs.length; k++) {
+            var p = relationResult.pairs[k];
+            if (!allowed[p.a]) {
+              errors.push(
+                "Pair (" + p.a + ", " + p.b + ") references '" + p.a + "', which is not in Base Set A."
+              );
+            }
+            if (!allowed[p.b]) {
+              errors.push(
+                "Pair (" + p.a + ", " + p.b + ") references '" + p.b + "', which is not in Base Set A."
+              );
+            }
+          }
+        }
+      }
+    }
+
     return {
-      ok: false,
-      elements: [],
-      pairs: [],
-      errors: ["TODO (Member 2): Implement parseAndValidate() in js/parser.js."],
+      ok: errors.length === 0,
+      elements: errors.length === 0 ? elements : [],
+      pairs: errors.length === 0 ? relationResult.pairs : [],
+      errors: errors,
       autoDetected: Boolean(autoDetect)
     };
   }
@@ -168,23 +378,70 @@
    * 2. Unlabeled two-line format:
    *      {1, 2, 3, 4}
    *      {(1, 1), (1, 2), ...}
-   * Lines starting with '#' or '//' should be ignored as comments.
+   * Lines starting with '#' or '//' are ignored as comments.
    *
    * @param {string} rawText - Full text content of the uploaded .txt file.
    * @returns {{ ok: boolean, baseSetText: string, relationText: string, errors: string[] }}
    */
   function parseTextFileContent(rawText) {
-    // TODO (Member 2):
-    // 1. Split rawText by /\r?\n/, trim each line, and skip empty lines or '#' / '//' comments.
-    // 2. If no lines remain, return an error explaining the file is empty.
-    // 3. Detect labeled lines (A=/BASE SET=/R=/RELATION=) vs. unlabeled 2-line format.
-    // 4. Return { ok: true, baseSetText, relationText, errors: [] }.
-    void rawText;
+    var lines = String(rawText || "").split(/\r?\n/);
+    var cleanedLines = [];
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (line.length === 0 || line.indexOf("#") === 0 || line.indexOf("//") === 0) {
+        continue;
+      }
+      cleanedLines.push(line);
+    }
+
+    if (cleanedLines.length === 0) {
+      return {
+        ok: false,
+        baseSetText: "",
+        relationText: "",
+        errors: ["The uploaded .txt file is empty or contains only comments."]
+      };
+    }
+
+    var baseSetText = "";
+    var relationText = "";
+    var activeSection = null;
+
+    var hasLabels = cleanedLines.some(function (line) {
+      return /^(A|BASE\s*SET|R|RELATION)\s*[:=]/i.test(line);
+    });
+
+    if (hasLabels) {
+      for (var j = 0; j < cleanedLines.length; j++) {
+        var current = cleanedLines[j];
+        var baseMatch = current.match(/^(?:A|BASE\s*SET)\s*[:=]\s*(.*)$/i);
+        var relMatch = current.match(/^(?:R|RELATION)\s*[:=]\s*(.*)$/i);
+
+        if (baseMatch) {
+          activeSection = "A";
+          baseSetText += baseMatch[1].trim();
+        } else if (relMatch) {
+          activeSection = "R";
+          relationText += relMatch[1].trim();
+        } else if (activeSection === "A") {
+          baseSetText += " " + current;
+        } else if (activeSection === "R") {
+          relationText += " " + current;
+        }
+      }
+    } else if (cleanedLines.length >= 2) {
+      baseSetText = cleanedLines[0];
+      relationText = cleanedLines.slice(1).join(" ");
+    } else {
+      relationText = cleanedLines[0];
+    }
+
     return {
-      ok: false,
-      baseSetText: "",
-      relationText: "",
-      errors: ["TODO (Member 2): Implement parseTextFileContent() in js/parser.js."]
+      ok: true,
+      baseSetText: baseSetText.trim(),
+      relationText: relationText.trim(),
+      errors: []
     };
   }
 
