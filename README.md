@@ -8,17 +8,16 @@ A pure HTML/CSS/JavaScript web application (no external libraries or build tools
 
 ---
 
-## 5-Member Task Distribution
+## 3-Contributor Task Distribution
 
-Each member owns their assigned file(s) so everyone can work in parallel without merge conflicts. Open your file(s) and follow the numbered `TODO (Member X)` comments inside.
+Work is split into 3 non-overlapping coding tracks plus a shared report/presentation track tracked in GitHub Issues (`#1`–`#4`). Open your assigned files and follow the corresponding `TODO (Member X)` comments inside:
 
-| Member | Role | Assigned File(s) | Core Deliverables |
-| :--- | :--- | :--- | :--- |
-| **Member 1** | UI Structure & Styling | `index.html`, `css/styles.css` | Semantic HTML copy/options, accessibility polish, design system styling, responsive grid layouts, matrix & SVG CSS classes. |
-| **Member 2** | Input Parser & Validator | `js/parser.js` | Brace unwrapping, Base Set $A$ parser, Relation $R$ tuple scanner, cross-validation & auto-detect sorting, `.txt` upload parser. |
-| **Member 3** | Discrete Math Engine | `js/mathEngine.js` | Adjacency matrix builder, Reflexive/Symmetric/Transitive checks with counterexamples, Reflexive/Symmetric/Warshall closures, verdict & set formatters. |
-| **Member 4** | Results & Visual Proof Renderer | `js/visualizer.js` | Verdict banner, Pass/Fail property cards, closure pair chips, 0/1 adjacency matrix table, and inline SVG directed graph (curved arcs + self-loops). |
-| **Member 5** | App Controller & File I/O | `js/app.js` | Screen navigation, input modes, preset cases, `FileReader` upload, `Parser → MathEngine → Visualizer` pipeline, closure tabs (click + keyboard), reset, and `.txt` export. |
+| Track / Issue | Branch | Starter `TODO`s Covered | Assigned File(s) | Core Deliverables |
+| :--- | :--- | :--- | :--- | :--- |
+| **Track 1 (`#1`)** | `feature/core-logic` | `Member 2` + `Member 3` | `js/parser.js`, `js/mathEngine.js` | Brace/set/tuple parsing, strict validation, `.txt` parser, adjacency matrix, Reflexive/Symmetric/Transitive checks, Warshall closure, verdict formatting, JSDoc/inline comments. |
+| **Track 2 (`#2`)** | `feature/ui-styling` | `Member 1` | `index.html`, `css/styles.css` | Welcome overview & `<dl class="welcome-features">`, preset `<option>` entries, input guidance, legend swatches, full responsive styling & CSS comments. |
+| **Track 3 (`#3`)** | `feature/visualizer-controller` | `Member 4` + `Member 5` | `js/visualizer.js`, `js/app.js` | Verdict banner, Pass/Fail property cards, closure chips, 0/1 matrix table, inline SVG digraph, presets, `FileReader` upload, `.txt` export, keyboard tab navigation, JSDoc/inline comments. |
+| **Track 4 (`#4`)** | *(shared)* | Report & Presentation | CSC510 Report / Slides | Cover page, member profiles & duties, introduction, algorithm flowchart/pseudocode, UI screenshots, result analysis, conclusion, commented code appendix, presentation. |
 
 ---
 
@@ -66,12 +65,13 @@ Do **not** rename these IDs in `index.html`, as `js/visualizer.js` and `js/app.j
 ## Getting Started
 
 1. **Run locally:** Open `index.html` directly in any modern browser (or use VS Code Live Server).
-2. **Test your module in DevTools Console:**
+2. **Test `.txt` upload:** Use `samples/sample_input.txt` (`A = {1, 2, 3, 4}`, `R = {(1, 1), (1, 2), (2, 1), (2, 2), (3, 3), (4, 4)}`) when testing file input parsing.
+3. **Test your module in DevTools Console:**
    ```js
-   // Member 2 quick test:
+   // Track 1 (Parser) quick test:
    RelationApp.Parser.parseAndValidate("{1, 2}", "{(1, 1), (1, 2)}", false);
 
-   // Member 3 quick test:
+   // Track 1 (MathEngine) quick test:
    RelationApp.MathEngine.checkReflexive(["1", "2"], [{ a: "1", b: "1" }]);
    ```
 
@@ -79,14 +79,14 @@ Do **not** rename these IDs in `index.html`, as `js/visualizer.js` and `js/app.j
 
 ## Recommended Git Workflow
 
-Each member should work on their own branch and open a Pull Request into `main`:
+Each contributor should work on their track branch and open a Pull Request into `main`:
 
 ```bash
 git checkout main
 git pull origin main
-git checkout -b feature/member2-parser   # replace with your role
-# ... implement your TODOs and test ...
-git add js/parser.js
-git commit -m "feat(parser): implement Base Set A and Relation R validation"
-git push -u origin feature/member2-parser
+git checkout -b feature/ui-styling   # or feature/core-logic, feature/visualizer-controller
+# ... implement your TODOs, add comments, and test ...
+git add index.html css/styles.css
+git commit -m "feat(ui): complete welcome copy, presets, and responsive styles"
+git push -u origin feature/ui-styling
 ```
