@@ -36,11 +36,25 @@
         Relation Properties &amp; Closure Analyzer
       </h1>
       <p class="welcome-description">
-        <!-- TODO (Member 1): Write a concise overview explaining relation properties, closures, and visualizations. -->
-        Analyze binary relations on a finite set.
+        Check whether a binary relation on a finite set is reflexive, symmetric, or transitive,
+        then build the smallest closure that has the missing properties. Every result comes with
+        a counterexample or a matrix and graph view, so you can see why it works.
       </p>
 
-      <!-- TODO (Member 1): Add a <dl class="welcome-features"> highlighting Properties, Closures, and Visuals. -->
+      <dl class="welcome-features">
+        <div class="feature-item">
+          <dt>Properties</dt>
+          <dd>Pass/fail checks for reflexivity, symmetry and transitivity, with counterexamples.</dd>
+        </div>
+        <div class="feature-item">
+          <dt>Closures</dt>
+          <dd>Reflexive, symmetric and transitive closures. Transitive uses Warshall's algorithm.</dd>
+        </div>
+        <div class="feature-item">
+          <dt>Visuals</dt>
+          <dd>A 0/1 adjacency matrix and a directed graph. Amber marks pairs added by a closure.</dd>
+        </div>
+      </dl>
 
       <div class="welcome-actions">
         <button type="button" id="btn-launch-analyzer" class="btn btn--primary btn--lg">
@@ -96,12 +110,10 @@
           <select id="preset-select" class="form-control">
             <option value="">Choose a preset</option>
             <option value="equivalence">1. Equivalence (Sample: A={1,2,3,4})</option>
-            <!-- TODO (Member 1): Add remaining preset <option> values matching Member 5's PRESET_CASES:
-                 - partial_nonsymmetric
-                 - nontransitive_chain
-                 - missing_element_base
-                 - invalid_outside_base
-            -->
+            <option value="partial_nonsymmetric">2. Reflexive and transitive, not symmetric</option>
+            <option value="nontransitive_chain">3. Non-transitive chain (Warshall demo)</option>
+            <option value="missing_element_base">4. Element missing from R</option>
+            <option value="invalid_outside_base">5. Invalid pair outside A</option>
           </select>
         </div>
 
@@ -109,7 +121,9 @@
         <div id="file-panel" class="control-group sub-panel is-hidden">
           <label for="file-upload" class="control-label">Relation File (.txt)</label>
           <input type="file" id="file-upload" class="form-control file-input" accept=".txt,text/plain">
-          <!-- TODO (Member 1): Add helper text showing the expected .txt file format (A = {...}, R = {...}). -->
+          <p class="helper-text">
+            Two lines: <code>A = {1, 2, 3}</code> and <code>R = {(1, 1), (1, 2)}</code>.
+          </p>
         </div>
 
         <div class="control-group">
@@ -124,8 +138,7 @@
             aria-describedby="base-set-help"
           >
           <p id="base-set-help" class="helper-text">
-            <!-- TODO (Member 1): Clarify accepted Base Set A input format. -->
-            Comma-separated elements inside <code>{ }</code>
+            Comma-separated elements inside <code>{ }</code>, e.g. <code>{1, 2, 3}</code>.
           </p>
           <label class="checkbox-row" for="auto-detect-checkbox">
             <input type="checkbox" id="auto-detect-checkbox">
@@ -146,8 +159,7 @@
             aria-describedby="relation-help"
           >{(1, 1), (1, 2), (2, 1), (2, 2), (3, 3), (4, 4)}</textarea>
           <p id="relation-help" class="helper-text">
-            <!-- TODO (Member 1): Add input guidance for ordered pairs and duplicates. -->
-            Ordered pairs like <code>(a, b)</code>.
+            Ordered pairs like <code>(a, b)</code>, separated by commas, inside <code>{ }</code>.
           </p>
         </div>
 
@@ -262,7 +274,10 @@
                   <h3 class="panel__title">0/1 Adjacency Matrix</h3>
                   <span class="panel__subtitle">Rows: source, Columns: target</span>
                 </div>
-                <!-- TODO (Member 1): Add legend swatches for Original 1 (.swatch--original) and Added 1 (.swatch--added). -->
+                <div class="legend" aria-label="Matrix legend">
+                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original 1</span>
+                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added 1</span>
+                </div>
               </header>
               <div id="matrix-container" class="matrix-scroll"></div>
             </article>
@@ -273,7 +288,10 @@
                   <h3 class="panel__title">Directed Graph</h3>
                   <span class="panel__subtitle">Directed edges and self-loops</span>
                 </div>
-                <!-- TODO (Member 1): Add legend swatches for Original edge (.swatch--original) and Added edge (.swatch--added). -->
+                <div class="legend" aria-label="Graph legend">
+                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original edge</span>
+                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added edge</span>
+                </div>
               </header>
               <div id="graph-container" class="graph-container"></div>
             </article>

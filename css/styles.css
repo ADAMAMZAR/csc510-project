@@ -11,16 +11,9 @@
  * - Keep CSS variables `--color-primary` and `--color-added` on `:root`;
  *   js/visualizer.js reads them via getComputedStyle() for SVG arrowheads.
  *
- * MEMBER 1 CHECKLIST:
- * [ ] 1. Style the Welcome screen (.welcome-card, .welcome-title, .welcome-features).
- * [ ] 2. Style the Topbar and two-column Workspace grid (.topbar, .workspace-grid, .panel).
- * [ ] 3. Style Form controls, Mode radio cards, Checkbox rows, and Alerts.
- * [ ] 4. Style Button variants (.btn--primary, --secondary, --outline, --ghost, --lg, --sm).
- * [ ] 5. Style Verdict banner, Pass/Fail Badges, and 3-column Property cards.
- * [ ] 6. Style Closure explorer tabs (.tab-btn, .is-active) and Pair chips (.pair-chip).
- * [ ] 7. Style 0/1 Adjacency Matrix table (.matrix-table, .matrix-cell--zero/--one/--added).
- * [ ] 8. Style SVG Directed Graph (.digraph-svg, .digraph-node-circle, .digraph-edge--original/--added).
- * [ ] 9. Add responsive @media breakpoints (<=1120px, <=600px) and prefers-reduced-motion.
+ * DESIGN INTENT: a study tool for discrete mathematics. Calm, textbook-like
+ * look (serif display headings, generous spacing). Colour carries meaning:
+ * indigo = pairs given in R, amber = pairs added by a closure.
  * ============================================================================
  */
 
@@ -28,32 +21,44 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #fafafa;
+  --color-bg: #f7f7fb;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f4f5;
-  --color-surface-hover: #e4e4e7;
-  --color-border: #d4d4d8;
-  --color-border-soft: #e4e4e7;
-  --color-border-strong: #000000;
+  --color-surface-muted: #f1f1f7;
+  --color-surface-hover: #e6e6f0;
+  --color-border: #d6d6e2;
+  --color-border-soft: #e7e7f0;
+  --color-border-strong: #1f1f2e;
 
-  --color-text: #000000;
-  --color-text-muted: #52525b;
-  --color-text-subtle: #52525b;
+  --color-text: #1c1c28;
+  --color-text-muted: #55556a;
+  --color-text-subtle: #6b6b80;
 
   /* Read by js/visualizer.js for SVG arrowheads */
-  --color-primary: #000000;
-  --color-primary-hover: #27272a;
+  --color-primary: #3730a3;          /* indigo: original pairs */
+  --color-primary-hover: #312e81;
+  --color-primary-tint: #eef0ff;
   --color-on-primary: #ffffff;
-  --color-focus-ring: #000000;
-  --color-added: #52525b;
+  --color-focus-ring: #4f46e5;
+  --color-added: #b45309;            /* amber: closure-added pairs */
+  --color-added-tint: #fef3e2;
+
+  --color-pass: #15803d;
+  --color-pass-tint: #e8f6ec;
+  --color-fail: #b91c1c;
+  --color-fail-tint: #fdecec;
+  --color-warn: #92400e;
+  --color-warn-tint: #fff7e6;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --font-mono: ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
 
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 2px rgba(28, 28, 40, 0.06), 0 4px 12px rgba(28, 28, 40, 0.04);
 }
 
 *,
@@ -68,10 +73,23 @@ body {
   padding: 0;
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--color-text);
   background-color: var(--color-bg);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+.mono-input,
+.matrix-table,
+.pair-chip {
+  font-family: var(--font-mono);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 /* -------------------- 2. REQUIRED STATE UTILITIES -------------------- */
@@ -97,63 +115,746 @@ body {
   display: block;
 }
 
-/* Minimal starter spacing so the page is usable while Member 1 styles it */
-.welcome-card,
-.workspace-grid {
-  max-width: 1200px;
-  margin: 24px auto;
-  padding: 16px;
+/* -------------------- 3. WELCOME SCREEN -------------------- */
+#welcome-screen.screen--active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
 }
 
+.welcome-card {
+  max-width: 640px;
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 40px 36px;
+}
+
+.course-label {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.welcome-title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.welcome-description {
+  margin: 0 0 24px;
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+}
+
+.welcome-features {
+  margin: 0 0 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.feature-item {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--color-primary-tint);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.feature-item dt {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.feature-item dd {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.welcome-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* -------------------- 4. TOPBAR & WORKSPACE GRID -------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.topbar__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar__brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar__course {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.topbar__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.workspace-grid {
+  max-width: 1280px;
+  margin: 24px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.input-panel {
+  position: sticky;
+  top: 84px;
+}
+
+.results-column {
+  min-width: 0;
+}
+
+/* -------------------- 5. PANELS & FORM CONTROLS -------------------- */
 .panel {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-md);
-  padding: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 20px;
   margin-bottom: 16px;
 }
 
-/* -------------------- 3. WELCOME SCREEN -------------------- */
-/* TODO (Member 1): Center #welcome-screen.screen--active vertically and horizontally,
-   and style .welcome-card, .course-label, .welcome-title, .welcome-description,
-   .welcome-features, .feature-item (dt/dd), and .welcome-actions. */
+.panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 16px;
+}
 
-/* -------------------- 4. TOPBAR & WORKSPACE GRID -------------------- */
-/* TODO (Member 1): Style sticky .topbar, .topbar__inner, .topbar__brand,
-   and a 2-column CSS Grid for .workspace-grid (sidebar + results column). */
+.panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
 
-/* -------------------- 5. FORM CONTROLS, MODE SELECTOR & ALERTS -------------------- */
-/* TODO (Member 1): Style .control-group, .control-label, .sub-panel,
-   .mode-selector, .mode-option (including :has(input:checked)), .form-control,
-   .form-control[aria-invalid="true"], .mono-input, .checkbox-row, .helper-text,
-   .alert, .alert--error, and .error-list. */
+.panel__subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-subtle);
+}
+
+.control-group {
+  border: 0;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.control-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+legend.control-label {
+  padding: 0;
+}
+
+.sub-panel {
+  padding: 12px;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.mode-selector {
+  display: grid;
+  gap: 8px;
+}
+
+.mode-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.mode-option:hover {
+  background: var(--color-surface-muted);
+}
+
+.mode-option:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  font-weight: 600;
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.form-control:focus {
+  border-color: var(--color-focus-ring);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: var(--color-fail);
+  background: var(--color-fail-tint);
+}
+
+.mono-input {
+  font-size: 0.92rem;
+}
+
+.file-input {
+  padding: 7px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.helper-text {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-subtle);
+}
+
+.helper-text code {
+  font-size: 0.85em;
+  background: var(--color-surface-muted);
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+}
+
+.alert {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+}
+
+.alert--warning {
+  background: var(--color-warn-tint);
+  border-color: #f5d28a;
+  color: var(--color-warn);
+}
+
+.alert--error {
+  background: var(--color-fail-tint);
+  border-color: #f2b8b8;
+  color: var(--color-fail);
+}
+
+.error-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
 
 /* -------------------- 6. BUTTONS -------------------- */
-/* TODO (Member 1): Style .action-bar, .btn, .btn:disabled, .btn--lg, .btn--sm,
-   .btn--primary, .btn--secondary, .btn--outline, and .btn--ghost. */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn--secondary {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.btn--outline:hover:not(:disabled) {
+  background: var(--color-primary-tint);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--lg {
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+.btn--sm {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
 
 /* -------------------- 7. VERDICT BANNER, BADGES & PROPERTY CARDS -------------------- */
-/* TODO (Member 1): Style .results-stack, .empty-state, .verdict-box*,
-   .badge, .badge--pass, .badge--fail, .badge--info,
-   3-column .property-grid, .property-card*, and .counterexample-list. */
+.results-stack {
+  display: block;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 24px;
+  color: var(--color-text-muted);
+}
+
+.empty-state h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  color: var(--color-text);
+}
+
+.verdict-box {
+  border-left: 5px solid var(--color-primary);
+}
+
+.verdict-box__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.verdict-box__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.verdict-box__text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.verdict-box__meta {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.badge--pass {
+  color: var(--color-pass);
+  background: var(--color-pass-tint);
+}
+
+.badge--fail {
+  color: var(--color-fail);
+  background: var(--color-fail-tint);
+}
+
+.badge--info {
+  color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.property-card {
+  margin-bottom: 0;
+}
+
+.property-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.property-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.property-card__rule {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-subtle);
+}
+
+.property-card__body {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.counterexample-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--color-fail);
+}
 
 /* -------------------- 8. CLOSURE EXPLORER TABS & PAIR CHIPS -------------------- */
-/* TODO (Member 1): Style .closure-panel__header, .tab-group, .tab-btn,
-   .tab-btn.is-active, .closure-stats, .closure-pairs-box,
-   .pair-chip, and .pair-chip--added. */
+.closure-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tab-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.tab-btn {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  color: var(--color-text);
+}
+
+.tab-btn.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 1px 2px rgba(28, 28, 40, 0.12);
+}
+
+.closure-stats {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 10px;
+}
+
+.closure-pairs-box {
+  padding: 14px;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  min-height: 56px;
+  line-height: 2;
+}
+
+.pair-chip {
+  display: inline-block;
+  margin: 2px 3px;
+  padding: 2px 8px;
+  font-size: 0.86rem;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+}
+
+.pair-chip--added {
+  color: var(--color-added);
+  background: var(--color-added-tint);
+  border: 1px dashed var(--color-added);
+}
 
 /* -------------------- 9. VISUAL PROOF GRID, MATRIX & SVG DIGRAPH -------------------- */
-/* TODO (Member 1): Style 2-column .visual-grid, .visual-card__header, .legend, .swatch*,
-   .matrix-scroll, .matrix-table (th, td, .matrix-cell--zero, .matrix-cell--one, .matrix-cell--added),
-   and SVG graph classes:
-   - .graph-container
-   - .digraph-svg
-   - .digraph-node-circle
-   - .digraph-node-label
-   - .digraph-edge--original
-   - .digraph-edge--added (dashed stroke) */
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.visual-card {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.visual-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+  border: 2px solid transparent;
+}
+
+.swatch--original {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+
+.swatch--added {
+  background: var(--color-added-tint);
+  border-color: var(--color-added);
+  border-style: dashed;
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix-table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.matrix-table th,
+.matrix-table td {
+  min-width: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-soft);
+}
+
+.matrix-table th {
+  background: var(--color-surface-muted);
+  font-weight: 700;
+}
+
+.matrix-cell--zero {
+  color: var(--color-text-subtle);
+}
+
+.matrix-cell--one {
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.matrix-cell--added {
+  background: var(--color-added-tint);
+  color: var(--color-added);
+  font-weight: 700;
+}
+
+.graph-container {
+  width: 100%;
+  min-height: 260px;
+  overflow: auto;
+}
+
+.digraph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+}
+
+.digraph-node-circle {
+  fill: var(--color-surface);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.digraph-node-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--color-text);
+}
+
+.digraph-edge--original {
+  stroke: var(--color-primary);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.digraph-edge--added {
+  stroke: var(--color-added);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 4;
+  fill: none;
+}
 
 /* -------------------- 10. RESPONSIVE & ACCESSIBILITY -------------------- */
-/* TODO (Member 1): Add @media (max-width: 1120px) to stack grids into 1 column,
-   @media (max-width: 600px) for mobile padding/topbar layout,
-   focus-visible outline rules, and @media (prefers-reduced-motion: reduce). */
+@media (max-width: 1120px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .input-panel {
+    position: static;
+  }
+
+  .property-grid,
+  .visual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace-grid {
+    padding: 0 12px;
+    margin: 16px auto;
+  }
+
+  .topbar__inner {
+    padding: 10px 12px;
+  }
+
+  .topbar__title {
+    font-size: 1rem;
+  }
+
+  .welcome-card {
+    padding: 28px 20px;
+  }
+
+  .welcome-title {
+    font-size: 1.6rem;
+  }
+
+  .action-bar .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
