@@ -18,9 +18,12 @@
  */
 
 /* -------------------- 1. DESIGN TOKENS & BASE RESET -------------------- */
+
+/* Colour, type, radius and shadow tokens. Change a value here to restyle the whole app. */
 :root {
   color-scheme: light;
 
+  /* Surfaces and borders */
   --color-bg: #f7f7fb;
   --color-surface: #ffffff;
   --color-surface-muted: #f1f1f7;
@@ -29,6 +32,7 @@
   --color-border-soft: #e7e7f0;
   --color-border-strong: #1f1f2e;
 
+  /* Text */
   --color-text: #1c1c28;
   --color-text-muted: #55556a;
   --color-text-subtle: #6b6b80;
@@ -42,6 +46,7 @@
   --color-added: #b45309;            /* amber: closure-added pairs */
   --color-added-tint: #fef3e2;
 
+  /* Status colours for pass/fail and alerts */
   --color-pass: #15803d;
   --color-pass-tint: #e8f6ec;
   --color-fail: #b91c1c;
@@ -49,24 +54,29 @@
   --color-warn: #92400e;
   --color-warn-tint: #fff7e6;
 
+  /* Font stacks: sans for UI text, serif for headings, mono for maths input */
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --font-mono: ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
 
+  /* Corner radii, smallest to largest */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
 
+  /* Soft shadow used by cards */
   --shadow-card: 0 1px 2px rgba(28, 28, 40, 0.06), 0 4px 12px rgba(28, 28, 40, 0.04);
 }
 
+/* Include borders in element width so padding does not change layout size. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Base page typography and background. */
 html,
 body {
   margin: 0;
@@ -80,6 +90,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Use the monospace font for code samples, maths inputs and the matrix. */
 code,
 .mono-input,
 .matrix-table,
@@ -87,6 +98,7 @@ code,
   font-family: var(--font-mono);
 }
 
+/* Visible keyboard focus ring for every focusable element. */
 :focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
@@ -94,10 +106,13 @@ code,
 
 /* -------------------- 2. REQUIRED STATE UTILITIES -------------------- */
 /* Do not remove: used by js/app.js and js/visualizer.js */
+
+/* Hides an element completely. Toggled by the JavaScript. */
 .is-hidden {
   display: none !important;
 }
 
+/* Hides an element visually but keeps it for screen readers. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -107,15 +122,19 @@ code,
   white-space: nowrap;
 }
 
+/* A screen is hidden until it gets the active class. */
 .screen {
   display: none;
 }
 
+/* The visible screen (welcome or workspace). */
 .screen--active {
   display: block;
 }
 
 /* -------------------- 3. WELCOME SCREEN -------------------- */
+
+/* Centres the welcome card on the page, both horizontally and vertically. */
 #welcome-screen.screen--active {
   display: flex;
   align-items: center;
@@ -124,6 +143,7 @@ code,
   padding: 24px 16px;
 }
 
+/* The white card holding the welcome text. */
 .welcome-card {
   max-width: 640px;
   width: 100%;
@@ -134,6 +154,7 @@ code,
   padding: 40px 36px;
 }
 
+/* Small uppercase course line above the title. */
 .course-label {
   margin: 0 0 8px;
   font-size: 0.8rem;
@@ -143,6 +164,7 @@ code,
   color: var(--color-primary);
 }
 
+/* Large serif title on the welcome card. */
 .welcome-title {
   margin: 0 0 16px;
   font-family: var(--font-display);
@@ -151,18 +173,21 @@ code,
   font-weight: 700;
 }
 
+/* Intro paragraph under the title. */
 .welcome-description {
   margin: 0 0 24px;
   color: var(--color-text-muted);
   font-size: 1.05rem;
 }
 
+/* Stack of feature boxes (Properties, Closures, Visuals). */
 .welcome-features {
   margin: 0 0 28px;
   display: grid;
   gap: 12px;
 }
 
+/* One feature box with a coloured left edge. */
 .feature-item {
   margin: 0;
   padding: 12px 16px;
@@ -171,23 +196,28 @@ code,
   border-radius: var(--radius-sm);
 }
 
+/* Feature heading. */
 .feature-item dt {
   font-weight: 700;
   color: var(--color-primary);
 }
 
+/* Feature description. */
 .feature-item dd {
   margin: 2px 0 0;
   color: var(--color-text-muted);
   font-size: 0.95rem;
 }
 
+/* Aligns the Launch button to the right of the card. */
 .welcome-actions {
   display: flex;
   justify-content: flex-end;
 }
 
 /* -------------------- 4. TOPBAR & WORKSPACE GRID -------------------- */
+
+/* Header bar that stays at the top while scrolling. */
 .topbar {
   position: sticky;
   top: 0;
@@ -196,6 +226,7 @@ code,
   border-bottom: 1px solid var(--color-border-soft);
 }
 
+/* Centres the topbar content with a maximum width. */
 .topbar__inner {
   max-width: 1280px;
   margin: 0 auto;
@@ -206,12 +237,14 @@ code,
   gap: 16px;
 }
 
+/* Course label and title stacked on the left. */
 .topbar__brand {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
+/* Small uppercase course code above the title. */
 .topbar__course {
   font-size: 0.72rem;
   font-weight: 600;
@@ -220,6 +253,7 @@ code,
   color: var(--color-primary);
 }
 
+/* Serif title in the topbar. */
 .topbar__title {
   margin: 0;
   font-family: var(--font-display);
@@ -227,6 +261,7 @@ code,
   font-weight: 700;
 }
 
+/* Two columns: input panel (fixed width) and results (flexible). */
 .workspace-grid {
   max-width: 1280px;
   margin: 24px auto;
@@ -237,16 +272,20 @@ code,
   align-items: start;
 }
 
+/* Keeps the input panel visible while scrolling the results. */
 .input-panel {
   position: sticky;
   top: 84px;
 }
 
+/* Right column. min-width 0 lets it shrink without overflowing. */
 .results-column {
   min-width: 0;
 }
 
 /* -------------------- 5. PANELS & FORM CONTROLS -------------------- */
+
+/* Generic white card used throughout the app. */
 .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border-soft);
@@ -256,6 +295,7 @@ code,
   margin-bottom: 16px;
 }
 
+/* Title and subtitle block at the top of a panel. */
 .panel__header {
   display: flex;
   flex-direction: column;
@@ -263,6 +303,7 @@ code,
   margin-bottom: 16px;
 }
 
+/* Panel heading in serif type. */
 .panel__title {
   margin: 0;
   font-family: var(--font-display);
@@ -270,17 +311,20 @@ code,
   font-weight: 700;
 }
 
+/* Smaller grey text under a panel title. */
 .panel__subtitle {
   font-size: 0.85rem;
   color: var(--color-text-subtle);
 }
 
+/* Spacing wrapper for each form section. Resets fieldset borders too. */
 .control-group {
   border: 0;
   margin: 0 0 18px;
   padding: 0;
 }
 
+/* Label for an input. */
 .control-label {
   display: block;
   margin-bottom: 6px;
@@ -288,21 +332,25 @@ code,
   font-weight: 600;
 }
 
+/* Fieldset legend (Input Mode) styled as a label. */
 legend.control-label {
   padding: 0;
 }
 
+/* Grey box for conditional inputs (preset or file). */
 .sub-panel {
   padding: 12px;
   background: var(--color-surface-muted);
   border-radius: var(--radius-sm);
 }
 
+/* Stacks the three input mode cards vertically. */
 .mode-selector {
   display: grid;
   gap: 8px;
 }
 
+/* One clickable mode card. */
 .mode-option {
   display: flex;
   align-items: center;
@@ -314,16 +362,19 @@ legend.control-label {
   transition: border-color 0.15s, background-color 0.15s;
 }
 
+/* Light hover effect on mode cards. */
 .mode-option:hover {
   background: var(--color-surface-muted);
 }
 
+/* Highlights the selected mode card (uses :has, which modern browsers support). */
 .mode-option:has(input:checked) {
   border-color: var(--color-primary);
   background: var(--color-primary-tint);
   font-weight: 600;
 }
 
+/* Full-width text input, select and textarea. */
 .form-control {
   display: block;
   width: 100%;
@@ -335,25 +386,30 @@ legend.control-label {
   border-radius: var(--radius-sm);
 }
 
+/* Indigo border and soft ring when an input is focused. */
 .form-control:focus {
   border-color: var(--color-focus-ring);
   outline: none;
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
 }
 
+/* Red border and tint for an input that failed validation. */
 .form-control[aria-invalid="true"] {
   border-color: var(--color-fail);
   background: var(--color-fail-tint);
 }
 
+/* Monospace text for set and pair input. */
 .mono-input {
   font-size: 0.92rem;
 }
 
+/* Padding for the file picker. */
 .file-input {
   padding: 7px;
 }
 
+/* Checkbox with its label on one line. */
 .checkbox-row {
   display: flex;
   align-items: center;
@@ -363,18 +419,21 @@ legend.control-label {
   cursor: pointer;
 }
 
+/* Checkbox size and colour. */
 .checkbox-row input {
   width: 16px;
   height: 16px;
   accent-color: var(--color-primary);
 }
 
+/* Small grey hint under an input. */
 .helper-text {
   margin: 6px 0 0;
   font-size: 0.82rem;
   color: var(--color-text-subtle);
 }
 
+/* Inline code inside a hint, shown as a small grey chip. */
 .helper-text code {
   font-size: 0.85em;
   background: var(--color-surface-muted);
@@ -382,6 +441,7 @@ legend.control-label {
   border-radius: var(--radius-xs);
 }
 
+/* Base box for messages shown to the user. */
 .alert {
   margin: 12px 0 0;
   padding: 10px 12px;
@@ -390,24 +450,29 @@ legend.control-label {
   border: 1px solid transparent;
 }
 
+/* Yellow box for warnings, such as auto-detect being active. */
 .alert--warning {
   background: var(--color-warn-tint);
   border-color: #f5d28a;
   color: var(--color-warn);
 }
 
+/* Red box for validation errors. */
 .alert--error {
   background: var(--color-fail-tint);
   border-color: #f2b8b8;
   color: var(--color-fail);
 }
 
+/* Bulleted list of validation errors inside an error box. */
 .error-list {
   margin: 6px 0 0;
   padding-left: 18px;
 }
 
 /* -------------------- 6. BUTTONS -------------------- */
+
+/* Row of Analyze, Reset and Export buttons. */
 .action-bar {
   display: flex;
   flex-wrap: wrap;
@@ -415,6 +480,7 @@ legend.control-label {
   margin-top: 8px;
 }
 
+/* Shared button base. Variants below add colours. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -429,81 +495,98 @@ legend.control-label {
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
+/* Main call to action (filled indigo). */
 .btn--primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
+/* Darker indigo on hover for the primary button. */
 .btn--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
 
+/* Neutral grey button for secondary actions. */
 .btn--secondary {
   background: var(--color-surface-muted);
   color: var(--color-text);
   border-color: var(--color-border);
 }
 
+/* Darker grey on hover for the secondary button. */
 .btn--secondary:hover:not(:disabled) {
   background: var(--color-surface-hover);
 }
 
+/* Outlined indigo button (Export). */
 .btn--outline {
   background: transparent;
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
 
+/* Light indigo fill on hover for the outlined button. */
 .btn--outline:hover:not(:disabled) {
   background: var(--color-primary-tint);
 }
 
+/* Text-only button (Welcome link in the topbar). */
 .btn--ghost {
   background: transparent;
   color: var(--color-text-muted);
 }
 
+/* Light grey fill on hover for the ghost button. */
 .btn--ghost:hover:not(:disabled) {
   background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
+/* Faded and not clickable when disabled. */
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* Larger button size. */
 .btn--lg {
   padding: 12px 24px;
   font-size: 1.05rem;
 }
 
+/* Smaller button size. */
 .btn--sm {
   padding: 6px 12px;
   font-size: 0.9rem;
 }
 
 /* -------------------- 7. VERDICT BANNER, BADGES & PROPERTY CARDS -------------------- */
+
+/* Stacks the results sections vertically. */
 .results-stack {
   display: block;
 }
 
+/* Placeholder shown before the first analysis. */
 .empty-state {
   text-align: center;
   padding: 40px 24px;
   color: var(--color-text-muted);
 }
 
+/* Heading inside the placeholder. */
 .empty-state h3 {
   margin: 0 0 6px;
   font-family: var(--font-display);
   color: var(--color-text);
 }
 
+/* Verdict card with a thick indigo left edge. */
 .verdict-box {
   border-left: 5px solid var(--color-primary);
 }
 
+/* Row with the "Verdict" label and the equivalence badge. */
 .verdict-box__top {
   display: flex;
   align-items: center;
@@ -512,6 +595,7 @@ legend.control-label {
   margin-bottom: 6px;
 }
 
+/* Small uppercase "VERDICT" label. */
 .verdict-box__label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -520,6 +604,7 @@ legend.control-label {
   color: var(--color-text-subtle);
 }
 
+/* Main verdict sentence in serif type. */
 .verdict-box__text {
   margin: 0;
   font-family: var(--font-display);
@@ -527,12 +612,14 @@ legend.control-label {
   line-height: 1.35;
 }
 
+/* Parsed summary line under the verdict. */
 .verdict-box__meta {
   margin-top: 10px;
   font-size: 0.88rem;
   color: var(--color-text-muted);
 }
 
+/* Shared pill badge base (Pass, Fail, Equivalence). */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -543,21 +630,25 @@ legend.control-label {
   white-space: nowrap;
 }
 
+/* Green Pass badge. */
 .badge--pass {
   color: var(--color-pass);
   background: var(--color-pass-tint);
 }
 
+/* Red Fail badge. */
 .badge--fail {
   color: var(--color-fail);
   background: var(--color-fail-tint);
 }
 
+/* Indigo info badge (for example, Equivalence relation). */
 .badge--info {
   color: var(--color-primary);
   background: var(--color-primary-tint);
 }
 
+/* Three property cards side by side. */
 .property-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -565,10 +656,12 @@ legend.control-label {
   margin-bottom: 16px;
 }
 
+/* Cards in the grid have no extra bottom margin. */
 .property-card {
   margin-bottom: 0;
 }
 
+/* Title and badge row at the top of a property card. */
 .property-card__header {
   display: flex;
   justify-content: space-between;
@@ -577,12 +670,14 @@ legend.control-label {
   margin-bottom: 12px;
 }
 
+/* Property name, such as Reflexive. */
 .property-card__title {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.1rem;
 }
 
+/* The rule in monospace, such as (a, a) in R for all a in A. */
 .property-card__rule {
   display: block;
   margin-top: 2px;
@@ -591,11 +686,13 @@ legend.control-label {
   color: var(--color-text-subtle);
 }
 
+/* Explanation text inside a property card. */
 .property-card__body {
   font-size: 0.92rem;
   color: var(--color-text-muted);
 }
 
+/* Bulleted counterexamples shown in red. */
 .counterexample-list {
   margin: 8px 0 0;
   padding-left: 18px;
@@ -603,6 +700,8 @@ legend.control-label {
 }
 
 /* -------------------- 8. CLOSURE EXPLORER TABS & PAIR CHIPS -------------------- */
+
+/* Heading row with title on the left and tabs on the right. */
 .closure-panel__header {
   display: flex;
   flex-wrap: wrap;
@@ -612,6 +711,7 @@ legend.control-label {
   margin-bottom: 14px;
 }
 
+/* Grey pill-style container for the tab buttons. */
 .tab-group {
   display: flex;
   flex-wrap: wrap;
@@ -621,6 +721,7 @@ legend.control-label {
   border-radius: var(--radius-sm);
 }
 
+/* One closure tab button. */
 .tab-btn {
   padding: 6px 12px;
   font: inherit;
@@ -633,22 +734,26 @@ legend.control-label {
   cursor: pointer;
 }
 
+/* Darker text on hover for inactive tabs. */
 .tab-btn:hover {
   color: var(--color-text);
 }
 
+/* The selected tab appears as a raised white button. */
 .tab-btn.is-active {
   background: var(--color-surface);
   color: var(--color-primary);
   box-shadow: 0 1px 2px rgba(28, 28, 40, 0.12);
 }
 
+/* Summary line, such as the number of added pairs. */
 .closure-stats {
   font-size: 0.9rem;
   color: var(--color-text-muted);
   margin-bottom: 10px;
 }
 
+/* Grey box that holds the pair chips. */
 .closure-pairs-box {
   padding: 14px;
   background: var(--color-surface-muted);
@@ -657,6 +762,7 @@ legend.control-label {
   line-height: 2;
 }
 
+/* A pair from the original relation, shown as an indigo chip. */
 .pair-chip {
   display: inline-block;
   margin: 2px 3px;
@@ -668,6 +774,7 @@ legend.control-label {
   border-radius: 999px;
 }
 
+/* A pair added by a closure, shown as a dashed amber chip. */
 .pair-chip--added {
   color: var(--color-added);
   background: var(--color-added-tint);
@@ -675,17 +782,21 @@ legend.control-label {
 }
 
 /* -------------------- 9. VISUAL PROOF GRID, MATRIX & SVG DIGRAPH -------------------- */
+
+/* Two side-by-side cards: the matrix and the graph. */
 .visual-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
+/* Card inside the visual grid. min-width 0 stops it overflowing. */
 .visual-card {
   margin-bottom: 0;
   min-width: 0;
 }
 
+/* Title row with the legend on the right. */
 .visual-card__header {
   display: flex;
   flex-wrap: wrap;
@@ -695,6 +806,7 @@ legend.control-label {
   margin-bottom: 14px;
 }
 
+/* Row of legend items under a visual card. */
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -703,12 +815,14 @@ legend.control-label {
   color: var(--color-text-muted);
 }
 
+/* One legend item: swatch and text side by side. */
 .legend__item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
+/* Small colour square used in the legend. */
 .swatch {
   display: inline-block;
   width: 14px;
@@ -717,27 +831,32 @@ legend.control-label {
   border: 2px solid transparent;
 }
 
+/* Legend swatch for original pairs (indigo). */
 .swatch--original {
   background: var(--color-primary-tint);
   border-color: var(--color-primary);
 }
 
+/* Legend swatch for added pairs (dashed amber). */
 .swatch--added {
   background: var(--color-added-tint);
   border-color: var(--color-added);
   border-style: dashed;
 }
 
+/* Scrolls the matrix sideways on narrow screens. */
 .matrix-scroll {
   overflow-x: auto;
 }
 
+/* The 0/1 matrix table. */
 .matrix-table {
   border-collapse: collapse;
   font-size: 0.92rem;
   text-align: center;
 }
 
+/* Cell and header padding and borders. */
 .matrix-table th,
 .matrix-table td {
   min-width: 40px;
@@ -745,33 +864,39 @@ legend.control-label {
   border: 1px solid var(--color-border-soft);
 }
 
+/* Header row and column labels. */
 .matrix-table th {
   background: var(--color-surface-muted);
   font-weight: 700;
 }
 
+/* A 0 entry: muted text. */
 .matrix-cell--zero {
   color: var(--color-text-subtle);
 }
 
+/* A 1 entry from the original relation: indigo tint. */
 .matrix-cell--one {
   background: var(--color-primary-tint);
   color: var(--color-primary);
   font-weight: 700;
 }
 
+/* A 1 entry added by a closure: amber tint. */
 .matrix-cell--added {
   background: var(--color-added-tint);
   color: var(--color-added);
   font-weight: 700;
 }
 
+/* Box that holds the SVG graph. Scrolls if it overflows. */
 .graph-container {
   width: 100%;
   min-height: 260px;
   overflow: auto;
 }
 
+/* The SVG graph itself, scaled to the card width. */
 .digraph-svg {
   display: block;
   width: 100%;
@@ -779,12 +904,14 @@ legend.control-label {
   max-height: 420px;
 }
 
+/* Node circles in the graph. */
 .digraph-node-circle {
   fill: var(--color-surface);
   stroke: var(--color-text);
   stroke-width: 1.5;
 }
 
+/* Node labels, centred inside the circles. */
 .digraph-node-label {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -794,12 +921,14 @@ legend.control-label {
   fill: var(--color-text);
 }
 
+/* Solid indigo edges for pairs in the original relation. */
 .digraph-edge--original {
   stroke: var(--color-primary);
   stroke-width: 1.6;
   fill: none;
 }
 
+/* Dashed amber edges for pairs added by a closure. */
 .digraph-edge--added {
   stroke: var(--color-added);
   stroke-width: 1.6;
@@ -808,6 +937,8 @@ legend.control-label {
 }
 
 /* -------------------- 10. RESPONSIVE & ACCESSIBILITY -------------------- */
+
+/* Tablet and smaller: stack the columns and cards into one column. */
 @media (max-width: 1120px) {
   .workspace-grid {
     grid-template-columns: 1fr;
@@ -823,6 +954,7 @@ legend.control-label {
   }
 }
 
+/* Phone: tighter padding and smaller headings. */
 @media (max-width: 600px) {
   .workspace-grid {
     padding: 0 12px;
@@ -850,6 +982,7 @@ legend.control-label {
   }
 }
 
+/* Users who ask for less motion: turn off transitions and animations. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
