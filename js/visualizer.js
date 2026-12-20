@@ -8,7 +8,7 @@
  *               SVG directed graph into the DOM.
  *
  * DOM ID CONTRACT (owned by Member 1 in index.html):
- *   #empty-state-panel, #results-container, #verdict-text, #equivalence-badge,
+ *   #empty-state-panel, #results-container, #verdict-text,
  *   #parsed-summary, #badge-reflexive, #log-reflexive, #badge-symmetric,
  *   #log-symmetric, #badge-transitive, #log-transitive, #closure-stats,
  *   #closure-pairs-display, #matrix-container, #graph-container
@@ -19,7 +19,7 @@
  *   - clearResults()
  *
  * MEMBER 4 CHECKLIST:
- * [x] 1. Implement renderVerdict() (verdict text, equivalence badge, A & |R| summary).
+ * [x] 1. Implement renderVerdict() (verdict text, A & |R| summary).
  * [x] 2. Implement renderSinglePropertyCard() and renderPropertyCards() with counterexamples.
  * [x] 3. Implement getClosureViewData() and renderClosureExplorer() (stats + pair chips).
  * [x] 4. Implement renderAdjacencyMatrix() (0/1 HTML table highlighting added closure 1s).
@@ -139,16 +139,13 @@
    * @param {Object} analysis - Complete analysis object produced by App.
    */
   function renderVerdict(analysis) {
-    // 1. Verdict sentence, e.g. "The set properties is REFLEXIVE, SYMMETRIC, AND TRANSITIVE."
-    document.getElementById("verdict-text").textContent = analysis.verdict;
+    var passed = ["reflexive", "symmetric", "transitive"].filter(function (key) {
+      return analysis[key].isValid;
+    });
+    var title = passed.length === 3 ? "R is an equivalence relation" :
+      passed.length ? "R is " + passed.join(" and ") : "R satisfies none of the three properties";
+    document.getElementById("verdict-text").textContent = title;
 
-    // 2. Equivalence badge: shown only when all three properties hold.
-    var isEquivalence = analysis.reflexive.isValid &&
-      analysis.symmetric.isValid &&
-      analysis.transitive.isValid;
-    document.getElementById("equivalence-badge").classList.toggle("is-hidden", !isEquivalence);
-
-    // 3. Summary line: A = {...} (Auto-detected)  |  |R| = N pair(s)
     var summaryEl = document.getElementById("parsed-summary");
     clearContainer(summaryEl);
 
@@ -159,9 +156,9 @@
     var count = analysis.pairs.length;
 
     summaryEl.appendChild(createEl("span", "", setText));
-    summaryEl.appendChild(document.createTextNode("   |   "));
+    summaryEl.appendChild(document.createTextNode(" "));
     summaryEl.appendChild(createEl("span", "", "|A| = " + analysis.elements.length));
-    summaryEl.appendChild(document.createTextNode("   |   "));
+    summaryEl.appendChild(document.createTextNode(" "));
     summaryEl.appendChild(createEl("span", "", "|R| = " + count + (count === 1 ? " pair" : " pairs")));
   }
 
@@ -293,22 +290,9 @@
     clearContainer(statsEl);
     clearContainer(pairsEl);
 
-    // 1. Stats line: View | Original | Added | Total
-    var stats = [
-      ["View", viewData.label],
-      ["Original", String(viewData.originalPairs.length)],
-      ["Added", String(viewData.addedPairs.length)],
-      ["Total", String(viewData.activePairs.length)]
-    ];
-    for (var i = 0; i < stats.length; i++) {
-      if (i > 0) {
-        statsEl.appendChild(document.createTextNode("   |   "));
-      }
-      statsEl.appendChild(document.createTextNode(stats[i][0] + ": "));
-      statsEl.appendChild(createEl("strong", "", stats[i][1]));
-    }
-
-    // 2. Chips in set notation: { (1, 1) (1, 2) ... }. Added pairs use the amber style.
+    var count = viewData.addedPairs.length;
+    document.querySelector(".visual-grid").classList.toggle("has-additions", count > 0);
+    statsEl.textContent = viewData.activePairs.length + " total" + (count ? " · " + count + " added" : "");
     var addedSet = toKeySet(viewData.addedPairs);
     pairsEl.appendChild(document.createTextNode("{ "));
     if (viewData.activePairs.length === 0) {
@@ -321,6 +305,7 @@
       if (isAdded) {
         chip.title = "Added by the closure";
       }
+      if (j) pairsEl.appendChild(document.createTextNode(", "));
       pairsEl.appendChild(chip);
     }
     pairsEl.appendChild(document.createTextNode(" }"));
@@ -457,7 +442,7 @@
     var size = 420;
     var center = size / 2;
     var n = elements.length;
-    var nodeRadius = n > 8 ? 15 : 20;
+    var nodeRadius = n > 8 ? 15 : 24;
     var layoutRadius = n === 1 ? 0 : center - nodeRadius - 60;   // room for self-loops
 
     var svg = createSvgEl("svg", {
@@ -556,6 +541,7 @@
       }));
       var label = createSvgEl("text", { "class": "digraph-node-label", x: r2(p.x), y: r2(p.y) });
       var name = elements[v];
+      if (name.length > 2) label.style.fontSize = (nodeRadius * 0.7) + "px";
       label.textContent = name.length > 4 ? name.slice(0, 3) + "…" : name;   // keep long names inside the node
       nodeLayer.appendChild(label);
     }

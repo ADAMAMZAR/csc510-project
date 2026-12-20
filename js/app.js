@@ -500,10 +500,42 @@
     }
   }
 
+  function bindPropertyHelp(button) {
+    var help = button.popoverTargetElement;
+    help.popover = "manual";
+    button.setAttribute("aria-describedby", help.id);
+    button.setAttribute("aria-pressed", "false");
+
+    function setPinned(pinned) {
+      button.setAttribute("aria-pressed", String(pinned));
+      help.togglePopover({ force: pinned, source: button });
+    }
+
+    button.addEventListener("pointerenter", function (event) {
+      if (event.pointerType === "mouse") {
+        help.showPopover({ source: button });
+      }
+    });
+    button.addEventListener("pointerleave", function () {
+      if (button.getAttribute("aria-pressed") === "false") {
+        help.hidePopover();
+      }
+    });
+    button.addEventListener("click", function (event) {
+      // A click on a hover preview pins it instead of toggling it closed.
+      event.preventDefault();
+      setPinned(button.getAttribute("aria-pressed") !== "true");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setPinned(false);
+    });
+  }
+
   /**
    * Binds all DOM event listeners once the document is ready.
    */
   function init() {
+    document.querySelectorAll(".property-info").forEach(bindPropertyHelp);
     // Screen navigation
     document.getElementById("btn-launch-analyzer").addEventListener("click", function () {
       navigateToScreen(true);
@@ -516,6 +548,17 @@
     document.getElementById("btn-analyze").addEventListener("click", runAnalysis);
     document.getElementById("btn-reset").addEventListener("click", resetAll);
     document.getElementById("btn-export").addEventListener("click", exportResultAsTxt);
+
+    // Editing a relation invalidates the displayed result and its export.
+    function invalidateAnalysis() {
+      state.lastAnalysis = null;
+      document.getElementById("btn-export").disabled = true;
+      global.RelationApp.Visualizer.clearResults();
+      clearValidationErrors();
+    }
+    document.getElementById("base-set-input").addEventListener("input", invalidateAnalysis);
+    document.getElementById("relation-input").addEventListener("input", invalidateAnalysis);
+    document.getElementById("auto-detect-checkbox").addEventListener("change", invalidateAnalysis);
 
     // 1. Input mode radio buttons (Manual / Upload .txt / Preset)
     var modeRadios = document.querySelectorAll('input[name="input-mode"]');
@@ -563,7 +606,7 @@
     }
 
     syncAutoDetectUI();
-    setActiveClosureTab("original");
+    runAnalysis();
   }
 
   document.addEventListener("DOMContentLoaded", init);

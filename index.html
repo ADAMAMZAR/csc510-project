@@ -1,24 +1,4 @@
-<!--
-  ============================================================================
-  OWNER       : Member 1 — UI Structure & Styling
-  FILE        : index.html
-  DESCRIPTION : Semantic HTML shell for the Welcome screen and Analyzer Workspace.
-
-  IMPORTANT CONTRACT:
-  - Do NOT rename any existing element `id`, `name`, or `data-closure` attributes.
-    Member 4 (js/visualizer.js) and Member 5 (js/app.js) bind directly to them.
-  - Keep the 4 <script> tags at the bottom in their exact load order:
-    parser.js -> mathEngine.js -> visualizer.js -> app.js.
-
-  MEMBER 1 CHECKLIST:
-  [ ] 1. Complete the Welcome screen feature summary list and intro copy.
-  [ ] 2. Populate all 5 Preset Test Case <option> entries inside #preset-select
-         (coordinate keys with Member 5's PRESET_CASES in js/app.js).
-  [ ] 3. Add helpful format hints, accessibility labels (aria-*), and legends
-         for the 0/1 Adjacency Matrix and Directed Graph cards.
-  [ ] 4. Style all sections and responsive layouts in css/styles.css.
-  ============================================================================
--->
+<!-- CSC510 Discrete Structure Q2: Relation Properties & Closure Analyzer -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,51 +9,38 @@
 </head>
 <body>
   <!-- ==================== WELCOME SCREEN ==================== -->
-  <main id="welcome-screen" class="screen screen--active" aria-labelledby="welcome-title" aria-hidden="false">
+  <main id="welcome-screen" class="screen" aria-labelledby="welcome-title" aria-hidden="true">
     <div class="welcome-card">
       <p class="course-label">CSC510 Discrete Structure - Question 2</p>
       <h1 id="welcome-title" class="welcome-title" tabindex="-1">
         Relation Properties &amp; Closure Analyzer
       </h1>
-      <p class="welcome-description">
-        Check whether a binary relation on a finite set is reflexive, symmetric, or transitive,
-        then build the smallest closure that has the missing properties. Every result comes with
-        a counterexample or a matrix and graph view, so you can see why it works.
-      </p>
-
-      <dl class="welcome-features">
-        <div class="feature-item">
-          <dt>Properties</dt>
-          <dd>Pass/fail checks for reflexivity, symmetry and transitivity, with counterexamples.</dd>
-        </div>
-        <div class="feature-item">
-          <dt>Closures</dt>
-          <dd>Reflexive, symmetric and transitive closures. Transitive uses Warshall's algorithm.</dd>
-        </div>
-        <div class="feature-item">
-          <dt>Visuals</dt>
-          <dd>A 0/1 adjacency matrix and a directed graph. Amber marks pairs added by a closure.</dd>
-        </div>
-      </dl>
+      <p>Enter the elements of A and the ordered pairs of R, then choose <b>Analyze</b>. A failed check shows where the rule breaks.</p>
+      <h2>Try a transitive closure</h2>
+      <p>Choose Examples and select the non-transitive chain. It contains (1, 2) and (2, 3). For the relation to be transitive, it also needs (1, 3).</p>
+      <p>Choose Transitive under Closures. The dashed arrow from 1 to 3 and the highlighted 1 in row 1, column 3 show the same new pair. The analyzer uses Warshall’s algorithm to find all such connections.</p>
 
       <div class="welcome-actions">
         <button type="button" id="btn-launch-analyzer" class="btn btn--primary btn--lg">
-          Launch Analyzer
+          Back to analyzer
         </button>
       </div>
     </div>
   </main>
 
   <!-- ==================== MAIN WORKSPACE SCREEN ==================== -->
-  <div id="workspace-screen" class="screen" aria-hidden="true">
+  <div id="workspace-screen" class="screen screen--active" aria-hidden="false">
     <header class="topbar">
       <div class="topbar__inner">
         <div class="topbar__brand">
-          <span class="topbar__course">CSC510 Q2</span>
-          <h1 class="topbar__title">Relation Properties &amp; Closure Analyzer</h1>
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#86c7ff" stroke-width="2.4">
+            <path d="M8 23 16 9M20 9l8 14M11 27h14" /><circle cx="18" cy="6" r="4"/><circle cx="7" cy="27" r="4"/><circle cx="29" cy="27" r="4"/>
+          </svg>
+          <h1 class="topbar__title">Relation analyzer</h1>
+          <span class="topbar__course">CSC510 / Question 2</span>
         </div>
         <button type="button" id="btn-back-welcome" class="btn btn--ghost btn--sm">
-          Welcome
+          How it works
         </button>
       </div>
     </header>
@@ -82,38 +49,37 @@
       <!-- ---------- LEFT COLUMN: INPUT PANEL ---------- -->
       <aside class="panel input-panel" aria-labelledby="input-panel-heading">
         <div class="panel__header">
-          <h2 id="input-panel-heading" class="panel__title" tabindex="-1">Input</h2>
-          <span class="panel__subtitle">Base Set A and Relation R</span>
+          <h2 id="input-panel-heading" class="panel__title" tabindex="-1">Define the relation</h2>
         </div>
 
         <fieldset class="control-group">
-          <legend class="control-label">Input Mode</legend>
+          <legend class="visually-hidden">Input Mode</legend>
           <div class="mode-selector" role="radiogroup" aria-label="Input Mode">
             <label class="mode-option">
               <input type="radio" name="input-mode" value="manual" checked>
-              <span>Manual Input</span>
+              <span>Manual</span>
             </label>
             <label class="mode-option">
               <input type="radio" name="input-mode" value="file">
-              <span>Upload .txt File</span>
+              <span>Upload .txt</span>
             </label>
             <label class="mode-option">
               <input type="radio" name="input-mode" value="preset">
-              <span>Preset Test Cases</span>
+              <span>Examples</span>
             </label>
           </div>
         </fieldset>
 
         <!-- Conditional Preset Panel (toggled by Member 5 in app.js) -->
         <div id="preset-panel" class="control-group sub-panel is-hidden">
-          <label for="preset-select" class="control-label">Preset Test Case</label>
+          <label for="preset-select" class="control-label">Example</label>
           <select id="preset-select" class="form-control">
             <option value="">Choose a preset</option>
-            <option value="equivalence">1. Equivalence (Sample: A={1,2,3,4})</option>
-            <option value="partial_nonsymmetric">2. Reflexive and transitive, not symmetric</option>
-            <option value="nontransitive_chain">3. Non-transitive chain (Warshall demo)</option>
-            <option value="missing_element_base">4. Element missing from R</option>
-            <option value="invalid_outside_base">5. Invalid pair outside A</option>
+            <option value="equivalence">Equivalence relation</option>
+            <option value="partial_nonsymmetric">Non-symmetric relation</option>
+            <option value="nontransitive_chain">Non-transitive chain</option>
+            <option value="missing_element_base">Element missing from R</option>
+            <option value="invalid_outside_base">Invalid pair outside A</option>
           </select>
         </div>
 
@@ -127,7 +93,7 @@
         </div>
 
         <div class="control-group">
-          <label for="base-set-input" class="control-label">Base Set A</label>
+          <label for="base-set-input" class="control-label">Base set <i>A</i></label>
           <input
             type="text"
             id="base-set-input"
@@ -138,11 +104,11 @@
             aria-describedby="base-set-help"
           >
           <p id="base-set-help" class="helper-text">
-            Comma-separated elements inside <code>{ }</code>, e.g. <code>{1, 2, 3}</code>.
+            Separate elements with commas.
           </p>
           <label class="checkbox-row" for="auto-detect-checkbox">
             <input type="checkbox" id="auto-detect-checkbox">
-            <span>Auto-detect base set from relation pairs</span>
+            <span>Infer A from the pairs in R</span>
           </label>
           <div id="auto-detect-warning" class="alert alert--warning is-hidden" role="status">
             <strong>Auto-detect active:</strong> Base Set A is inferred from R. Isolated elements are omitted.
@@ -150,7 +116,7 @@
         </div>
 
         <div class="control-group">
-          <label for="relation-input" class="control-label">Relation R</label>
+          <label for="relation-input" class="control-label">Relation <i>R</i></label>
           <textarea
             id="relation-input"
             class="form-control mono-input"
@@ -159,7 +125,7 @@
             aria-describedby="relation-help"
           >{(1, 1), (1, 2), (2, 1), (2, 2), (3, 3), (4, 4)}</textarea>
           <p id="relation-help" class="helper-text">
-            Ordered pairs like <code>(a, b)</code>, separated by commas, inside <code>{ }</code>.
+            Separate pairs with commas, e.g. <code>(1, 2), (2, 3)</code>.
           </p>
         </div>
 
@@ -176,7 +142,7 @@
             Reset
           </button>
           <button type="button" id="btn-export" class="btn btn--outline" disabled>
-            Export Result (.txt)
+            Export .txt
           </button>
         </div>
       </aside>
@@ -186,17 +152,14 @@
         <h2 id="results-heading" class="visually-hidden">Analysis Results</h2>
 
         <div id="empty-state-panel" class="panel empty-state">
-          <h3>No results yet</h3>
-          <p>Enter Base Set A and Relation R, then click Analyze.</p>
+          <h3>Analyze your relation</h3>
+          <p>Choose Analyze to check the current inputs.</p>
         </div>
 
         <div id="results-container" class="results-stack is-hidden">
           <!-- Primary Verdict Banner (populated by Member 4) -->
           <section id="verdict-banner" class="panel verdict-box" aria-live="polite">
-            <div class="verdict-box__top">
-              <span class="verdict-box__label">Verdict</span>
-              <span id="equivalence-badge" class="badge badge--info is-hidden">Equivalence relation</span>
-            </div>
+
             <p id="verdict-text" class="verdict-box__text"></p>
             <div id="parsed-summary" class="verdict-box__meta"></div>
           </section>
@@ -205,9 +168,10 @@
           <section class="property-grid" aria-label="Property Breakdown">
             <article id="card-reflexive" class="panel property-card">
               <header class="property-card__header">
-                <div>
+                <div class="property-heading">
                   <h3 class="property-card__title">Reflexive</h3>
-                  <span class="property-card__rule">(a, a) in R for all a in A</span>
+                  <button type="button" class="property-info" aria-label="What does reflexive mean?" popovertarget="help-reflexive"><span aria-hidden="true">i</span></button>
+                  <p id="help-reflexive" class="property-help" popover>Every element in A needs an arrow to itself. If 2 is in A, R must include (2, 2).</p>
                 </div>
                 <span id="badge-reflexive" class="badge"></span>
               </header>
@@ -216,9 +180,10 @@
 
             <article id="card-symmetric" class="panel property-card">
               <header class="property-card__header">
-                <div>
+                <div class="property-heading">
                   <h3 class="property-card__title">Symmetric</h3>
-                  <span class="property-card__rule">(b, a) in R for all (a, b) in R</span>
+                  <button type="button" class="property-info" aria-label="What does symmetric mean?" popovertarget="help-symmetric"><span aria-hidden="true">i</span></button>
+                  <p id="help-symmetric" class="property-help" popover>Every arrow needs a reverse arrow. If 1 → 2 exists, 2 → 1 must exist too.</p>
                 </div>
                 <span id="badge-symmetric" class="badge"></span>
               </header>
@@ -227,9 +192,10 @@
 
             <article id="card-transitive" class="panel property-card">
               <header class="property-card__header">
-                <div>
+                <div class="property-heading">
                   <h3 class="property-card__title">Transitive</h3>
-                  <span class="property-card__rule">(a, c) in R when (a, b) and (b, c) in R</span>
+                  <button type="button" class="property-info" aria-label="What does transitive mean?" popovertarget="help-transitive"><span aria-hidden="true">i</span></button>
+                  <p id="help-transitive" class="property-help" popover>Every two-step path needs a direct arrow. If 1 → 2 and 2 → 3 exist, 1 → 3 must exist too.</p>
                 </div>
                 <span id="badge-transitive" class="badge"></span>
               </header>
@@ -242,20 +208,19 @@
             <div class="closure-panel__header">
               <div>
                 <h3 id="closure-heading" class="panel__title">Closures</h3>
-                <span class="panel__subtitle">Inspect added pairs, matrix entries, and graph edges</span>
               </div>
               <div id="closure-tabs" class="tab-group" role="tablist" aria-label="Closure Views">
                 <button type="button" id="tab-original" role="tab" class="tab-btn is-active" data-closure="original" aria-selected="true" aria-controls="closure-tabpanel" tabindex="0">
                   Original
                 </button>
                 <button type="button" id="tab-reflexive" role="tab" class="tab-btn" data-closure="reflexive" aria-selected="false" aria-controls="closure-tabpanel" tabindex="-1">
-                  Reflexive Closure
+                  Reflexive
                 </button>
                 <button type="button" id="tab-symmetric" role="tab" class="tab-btn" data-closure="symmetric" aria-selected="false" aria-controls="closure-tabpanel" tabindex="-1">
-                  Symmetric Closure
+                  Symmetric
                 </button>
                 <button type="button" id="tab-transitive" role="tab" class="tab-btn" data-closure="transitive" aria-selected="false" aria-controls="closure-tabpanel" tabindex="-1">
-                  Transitive Closure
+                  Transitive
                 </button>
               </div>
             </div>
@@ -266,17 +231,17 @@
             </div>
           </section>
 
-          <!-- Visual Proof Grid: 0/1 Adjacency Matrix + SVG Directed Graph (rendered by Member 4) -->
+          <!-- Visual Proof Grid: Adjacency matrix + SVG Directed graph (rendered by Member 4) -->
           <section class="visual-grid" aria-label="Visual Proof">
             <article class="panel visual-card">
               <header class="visual-card__header">
                 <div>
-                  <h3 class="panel__title">0/1 Adjacency Matrix</h3>
-                  <span class="panel__subtitle">Rows: source, Columns: target</span>
+                  <h3 class="panel__title">Adjacency matrix</h3>
+                  <span class="panel__subtitle">Rows show sources, columns show targets.</span>
                 </div>
                 <div class="legend" aria-label="Matrix legend">
-                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original 1</span>
-                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added 1</span>
+                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original</span>
+                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added</span>
                 </div>
               </header>
               <div id="matrix-container" class="matrix-scroll"></div>
@@ -285,12 +250,11 @@
             <article class="panel visual-card">
               <header class="visual-card__header">
                 <div>
-                  <h3 class="panel__title">Directed Graph</h3>
-                  <span class="panel__subtitle">Directed edges and self-loops</span>
+                  <h3 class="panel__title">Directed graph</h3>
                 </div>
                 <div class="legend" aria-label="Graph legend">
-                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original edge</span>
-                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added edge</span>
+                  <span class="legend__item"><span class="swatch swatch--original" aria-hidden="true"></span>Original</span>
+                  <span class="legend__item"><span class="swatch swatch--added" aria-hidden="true"></span>Added</span>
                 </div>
               </header>
               <div id="graph-container" class="graph-container"></div>

@@ -12,7 +12,7 @@ An offline, zero-dependency web application built with Vanilla HTML5, CSS3, and 
 ## Project Structure
 
 ```text
-├── index.html               # Welcome screen and main analyzer workspace UI
+├── index.html               # Worked example guide and main analyzer workspace UI
 ├── css/
 │   └── styles.css           # Responsive layout, typography, matrix, and SVG styles
 ├── js/
@@ -30,7 +30,7 @@ No build tools, server, or external libraries are required:
 
 1. Download or clone the repository.
 2. Double-click `index.html` to open it directly in any modern browser (`file://` safe).
-3. Click **Launch Analyzer**, enter or load a Base Set $A$ and Relation $R$, and click **Analyze**.
+3. Review the preloaded example, enter or load a Base Set $A$ and Relation $R$, and click **Analyze**.
 
 ## Input Format
 
