@@ -19,12 +19,16 @@
  *   - clearResults()
  *
  * MEMBER 4 CHECKLIST:
- * [ ] 1. Implement renderVerdict() (verdict text, equivalence badge, A & |R| summary).
- * [ ] 2. Implement renderSinglePropertyCard() and renderPropertyCards() with counterexamples.
- * [ ] 3. Implement getClosureViewData() and renderClosureExplorer() (stats + pair chips).
- * [ ] 4. Implement renderAdjacencyMatrix() (0/1 HTML table highlighting added closure 1s).
- * [ ] 5. Implement renderDirectedGraph() (SVG nodes on a circle, straight edges,
+ * [x] 1. Implement renderVerdict() (verdict text, equivalence badge, A & |R| summary).
+ * [x] 2. Implement renderSinglePropertyCard() and renderPropertyCards() with counterexamples.
+ * [x] 3. Implement getClosureViewData() and renderClosureExplorer() (stats + pair chips).
+ * [x] 4. Implement renderAdjacencyMatrix() (0/1 HTML table highlighting added closure 1s).
+ * [x] 5. Implement renderDirectedGraph() (SVG nodes on a circle, straight edges,
  *        curved bidirectional arcs, outward self-loops, and arrowhead markers).
+ *
+ * SECURITY NOTE:
+ *   Every element name comes from user input, so all text is inserted with
+ *   textContent / createTextNode (never innerHTML). This prevents HTML injection.
  * ============================================================================
  */
 
@@ -35,6 +39,17 @@
 
   var SVG_NS = "http://www.w3.org/2000/svg";
 
+  /** Maximum counterexamples listed per property card (keeps cards short). */
+  var MAX_LIST_ITEMS = 8;
+
+  /** Human-readable labels for each closure tab key. */
+  var CLOSURE_LABELS = {
+    original: "Original Relation R",
+    reflexive: "Reflexive Closure",
+    symmetric: "Symmetric Closure",
+    transitive: "Transitive Closure (Warshall)"
+  };
+
   /**
    * Builds a collision-free key for pair membership checks during rendering.
    *
@@ -44,6 +59,48 @@
    */
   function makePairKey(a, b) {
     return JSON.stringify([a, b]);
+  }
+
+  /**
+   * Builds a lookup object { pairKey: true } so membership checks are O(1).
+   *
+   * @param {Array<{a: string, b: string}>} pairs - Ordered pairs.
+   * @returns {Object.<string, boolean>} Lookup table.
+   */
+  function toKeySet(pairs) {
+    var set = Object.create(null);
+    for (var i = 0; i < pairs.length; i++) {
+      set[makePairKey(pairs[i].a, pairs[i].b)] = true;
+    }
+    return set;
+  }
+
+  /**
+   * Formats one ordered pair as "(a, b)".
+   *
+   * @param {{a: string, b: string}} pair - Ordered pair.
+   * @returns {string} Formatted pair text.
+   */
+  function formatPair(pair) {
+    return "(" + pair.a + ", " + pair.b + ")";
+  }
+
+  /**
+   * Sorts pairs by the position of their elements in Base Set A, so chips and
+   * edges always appear in a predictable order: (1,1), (1,2), (2,1) ...
+   *
+   * @param {Array<{a: string, b: string}>} pairs - Pairs to sort (not modified).
+   * @param {string[]} elements - Base Set A elements in display order.
+   * @returns {Array<{a: string, b: string}>} New sorted array.
+   */
+  function sortPairsByElements(pairs, elements) {
+    var position = Object.create(null);
+    for (var i = 0; i < elements.length; i++) {
+      position[elements[i]] = i;
+    }
+    return pairs.slice().sort(function (p, q) {
+      return (position[p.a] - position[q.a]) || (position[p.b] - position[q.b]);
+    });
   }
 
   /**
@@ -58,19 +115,54 @@
   }
 
   /**
+   * Creates an HTML element with an optional class name and text content.
+   *
+   * @param {string} tagName - HTML tag name.
+   * @param {string} [className] - CSS class(es).
+   * @param {string} [text] - Text content (inserted safely).
+   * @returns {HTMLElement}
+   */
+  function createEl(tagName, className, text) {
+    var el = document.createElement(tagName);
+    if (className) {
+      el.className = className;
+    }
+    if (text !== undefined) {
+      el.textContent = text;
+    }
+    return el;
+  }
+
+  /**
    * Renders the primary verdict banner and parsed set summary.
    *
    * @param {Object} analysis - Complete analysis object produced by App.
    */
   function renderVerdict(analysis) {
-    // TODO (Member 4):
-    // 1. Set #verdict-text textContent to analysis.verdict.
-    // 2. Show #equivalence-badge only if reflexive, symmetric, and transitive are all valid.
-    // 3. Populate #parsed-summary with "A = {...}" (+ "(Auto-detected)" if applicable) and "|R| = N pair(s)".
-    var verdictTextEl = document.getElementById("verdict-text");
-    if (verdictTextEl) {
-      verdictTextEl.textContent = (analysis && analysis.verdict) || "TODO (Member 4): Implement renderVerdict().";
+    // 1. Verdict sentence, e.g. "The set properties is REFLEXIVE, SYMMETRIC, AND TRANSITIVE."
+    document.getElementById("verdict-text").textContent = analysis.verdict;
+
+    // 2. Equivalence badge: shown only when all three properties hold.
+    var isEquivalence = analysis.reflexive.isValid &&
+      analysis.symmetric.isValid &&
+      analysis.transitive.isValid;
+    document.getElementById("equivalence-badge").classList.toggle("is-hidden", !isEquivalence);
+
+    // 3. Summary line: A = {...} (Auto-detected)  |  |R| = N pair(s)
+    var summaryEl = document.getElementById("parsed-summary");
+    clearContainer(summaryEl);
+
+    var setText = "A = {" + analysis.elements.join(", ") + "}";
+    if (analysis.autoDetected) {
+      setText += " (Auto-detected)";
     }
+    var count = analysis.pairs.length;
+
+    summaryEl.appendChild(createEl("span", "", setText));
+    summaryEl.appendChild(document.createTextNode("   |   "));
+    summaryEl.appendChild(createEl("span", "", "|A| = " + analysis.elements.length));
+    summaryEl.appendChild(document.createTextNode("   |   "));
+    summaryEl.appendChild(createEl("span", "", "|R| = " + count + (count === 1 ? " pair" : " pairs")));
   }
 
   /**
@@ -83,16 +175,34 @@
    * @param {string[]} failureItems - List of counterexample explanations when invalid.
    */
   function renderSinglePropertyCard(badgeId, logId, isValid, passMessage, failureItems) {
-    // TODO (Member 4):
-    // 1. Clear #logId using clearContainer().
-    // 2. If isValid: set badge text to "Pass" (class "badge badge--pass") and render passMessage.
-    // 3. Else: set badge text to "Fail" (class "badge badge--fail"), render a count intro,
-    //    and append a <ul class="counterexample-list"> containing each item in failureItems.
-    void badgeId;
-    void logId;
-    void isValid;
-    void passMessage;
-    void failureItems;
+    var badgeEl = document.getElementById(badgeId);
+    var logEl = document.getElementById(logId);
+    clearContainer(logEl);
+
+    if (isValid) {
+      // Property holds: green "Pass" badge and a one-line explanation.
+      badgeEl.textContent = "Pass";
+      badgeEl.className = "badge badge--pass";
+      logEl.appendChild(createEl("p", "", passMessage));
+      return;
+    }
+
+    // Property fails: red "Fail" badge, a count, and the list of counterexamples.
+    badgeEl.textContent = "Fail";
+    badgeEl.className = "badge badge--fail";
+
+    var total = failureItems.length;
+    logEl.appendChild(createEl("p", "", total + (total === 1 ? " counterexample found:" : " counterexamples found:")));
+
+    var list = createEl("ul", "counterexample-list");
+    var shown = Math.min(total, MAX_LIST_ITEMS);
+    for (var i = 0; i < shown; i++) {
+      list.appendChild(createEl("li", "", failureItems[i]));
+    }
+    if (total > MAX_LIST_ITEMS) {
+      list.appendChild(createEl("li", "", "... and " + (total - MAX_LIST_ITEMS) + " more"));
+    }
+    logEl.appendChild(list);
   }
 
   /**
@@ -101,12 +211,39 @@
    * @param {Object} analysis - Complete analysis object.
    */
   function renderPropertyCards(analysis) {
-    // TODO (Member 4):
-    // 1. Map analysis.reflexive.missingPairs -> strings and call renderSinglePropertyCard("badge-reflexive", "log-reflexive", ...).
-    // 2. Map analysis.symmetric.counterexamples -> strings and call renderSinglePropertyCard("badge-symmetric", "log-symmetric", ...).
-    // 3. Map analysis.transitive.counterexamples -> strings and call renderSinglePropertyCard("badge-transitive", "log-transitive", ...).
-    void analysis;
-    void renderSinglePropertyCard;
+    // Reflexive: each missing (a, a) is one counterexample.
+    var reflexiveItems = analysis.reflexive.missingPairs.map(function (p) {
+      return formatPair(p) + " is missing from R";
+    });
+    renderSinglePropertyCard(
+      "badge-reflexive", "log-reflexive",
+      analysis.reflexive.isValid,
+      "Every element a in A has its pair (a, a) in R.",
+      reflexiveItems
+    );
+
+    // Symmetric: (a, b) is in R but its reverse (b, a) is not.
+    var symmetricItems = analysis.symmetric.counterexamples.map(function (c) {
+      return formatPair(c.pair) + " is in R but " + formatPair(c.missing) + " is not";
+    });
+    renderSinglePropertyCard(
+      "badge-symmetric", "log-symmetric",
+      analysis.symmetric.isValid,
+      "Every pair (a, b) in R has its reverse (b, a) in R.",
+      symmetricItems
+    );
+
+    // Transitive: (a, b) and (b, c) are in R but the shortcut (a, c) is not.
+    var transitiveItems = analysis.transitive.counterexamples.map(function (c) {
+      return formatPair(c.first) + " and " + formatPair(c.second) +
+        " are in R but " + formatPair(c.missing) + " is not";
+    });
+    renderSinglePropertyCard(
+      "badge-transitive", "log-transitive",
+      analysis.transitive.isValid,
+      "Every chain (a, b), (b, c) in R is completed by (a, c).",
+      transitiveItems
+    );
   }
 
   /**
@@ -122,16 +259,26 @@
    * }}
    */
   function getClosureViewData(analysis, closureKey) {
-    // TODO (Member 4):
-    // Return the matching { label, originalPairs, addedPairs, activePairs } object
-    // from analysis.closures[closureKey] for "reflexive", "symmetric", "transitive",
-    // or fallback to Original Relation R (with addedPairs: []).
-    void closureKey;
+    var elements = analysis.elements || [];
+    var closure = analysis.closures && analysis.closures[closureKey];
+
+    // Unknown key or "original": show R itself with nothing added.
+    if (!closure || closureKey === "original") {
+      var original = sortPairsByElements(analysis.pairs || [], elements);
+      return {
+        label: CLOSURE_LABELS.original,
+        originalPairs: original,
+        addedPairs: [],
+        activePairs: original
+      };
+    }
+
+    // A closure = original pairs + the pairs the closure had to add.
     return {
-      label: "Original Relation R",
-      originalPairs: (analysis && analysis.pairs) ? analysis.pairs : [],
-      addedPairs: [],
-      activePairs: (analysis && analysis.pairs) ? analysis.pairs : []
+      label: CLOSURE_LABELS[closureKey],
+      originalPairs: sortPairsByElements(closure.originalPairs, elements),
+      addedPairs: sortPairsByElements(closure.addedPairs, elements),
+      activePairs: sortPairsByElements(closure.closurePairs, elements)
     };
   }
 
@@ -141,30 +288,97 @@
    * @param {Object} viewData - Output from getClosureViewData().
    */
   function renderClosureExplorer(viewData) {
-    // TODO (Member 4):
-    // 1. Clear #closure-stats and #closure-pairs-display.
-    // 2. Render stats: View label, Original count, Added count, Total count.
-    // 3. Render "{", a <span class="pair-chip"> (or "pair-chip pair-chip--added") for each pair, and "}".
-    void viewData;
-    void makePairKey;
+    var statsEl = document.getElementById("closure-stats");
+    var pairsEl = document.getElementById("closure-pairs-display");
+    clearContainer(statsEl);
+    clearContainer(pairsEl);
+
+    // 1. Stats line: View | Original | Added | Total
+    var stats = [
+      ["View", viewData.label],
+      ["Original", String(viewData.originalPairs.length)],
+      ["Added", String(viewData.addedPairs.length)],
+      ["Total", String(viewData.activePairs.length)]
+    ];
+    for (var i = 0; i < stats.length; i++) {
+      if (i > 0) {
+        statsEl.appendChild(document.createTextNode("   |   "));
+      }
+      statsEl.appendChild(document.createTextNode(stats[i][0] + ": "));
+      statsEl.appendChild(createEl("strong", "", stats[i][1]));
+    }
+
+    // 2. Chips in set notation: { (1, 1) (1, 2) ... }. Added pairs use the amber style.
+    var addedSet = toKeySet(viewData.addedPairs);
+    pairsEl.appendChild(document.createTextNode("{ "));
+    if (viewData.activePairs.length === 0) {
+      pairsEl.appendChild(document.createTextNode("empty "));
+    }
+    for (var j = 0; j < viewData.activePairs.length; j++) {
+      var pair = viewData.activePairs[j];
+      var isAdded = addedSet[makePairKey(pair.a, pair.b)] === true;
+      var chip = createEl("span", isAdded ? "pair-chip pair-chip--added" : "pair-chip", formatPair(pair));
+      if (isAdded) {
+        chip.title = "Added by the closure";
+      }
+      pairsEl.appendChild(chip);
+    }
+    pairsEl.appendChild(document.createTextNode(" }"));
   }
 
   /**
    * Renders the 0/1 Adjacency Matrix HTML table for the active view.
+   * Row = first element of the pair (source), column = second element (target).
    *
    * @param {string[]} elements - Base Set A elements.
    * @param {Object} viewData - Output from getClosureViewData().
    */
   function renderAdjacencyMatrix(elements, viewData) {
-    // TODO (Member 4):
-    // 1. Clear #matrix-container.
-    // 2. Build a <table class="matrix-table"> with header row ("R" + elements).
-    // 3. For each row r and column c, set cell text to "1" or "0" and apply:
-    //    - "matrix-cell--added" if pair is in viewData.addedPairs
-    //    - "matrix-cell--one"   if pair is in viewData.originalPairs
-    //    - "matrix-cell--zero"  otherwise
-    void elements;
-    void viewData;
+    var container = document.getElementById("matrix-container");
+    clearContainer(container);
+
+    var originalSet = toKeySet(viewData.originalPairs);
+    var addedSet = toKeySet(viewData.addedPairs);
+
+    var table = createEl("table", "matrix-table");
+    table.setAttribute("aria-label", "0/1 adjacency matrix of " + viewData.label);
+
+    // Header row: corner cell "R", then one column per element.
+    var headRow = document.createElement("tr");
+    headRow.appendChild(createEl("th", "", "R"));
+    for (var c = 0; c < elements.length; c++) {
+      var colHead = createEl("th", "", elements[c]);
+      colHead.setAttribute("scope", "col");
+      headRow.appendChild(colHead);
+    }
+    var thead = document.createElement("thead");
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    // Body: one row per element. M[r][c] = 1 when (elements[r], elements[c]) is in the view.
+    var tbody = document.createElement("tbody");
+    for (var r = 0; r < elements.length; r++) {
+      var row = document.createElement("tr");
+      var rowHead = createEl("th", "", elements[r]);
+      rowHead.setAttribute("scope", "row");
+      row.appendChild(rowHead);
+
+      for (var k = 0; k < elements.length; k++) {
+        var key = makePairKey(elements[r], elements[k]);
+        var cell;
+        if (addedSet[key]) {
+          cell = createEl("td", "matrix-cell--added", "1");     // 1 added by the closure
+        } else if (originalSet[key]) {
+          cell = createEl("td", "matrix-cell--one", "1");       // 1 from the original R
+        } else {
+          cell = createEl("td", "matrix-cell--zero", "0");      // pair not in the view
+        }
+        row.appendChild(cell);
+      }
+      tbody.appendChild(row);
+    }
+    table.appendChild(tbody);
+    container.appendChild(table);
   }
 
   /**
@@ -191,11 +405,18 @@
    * @returns {SVGMarkerElement}
    */
   function buildArrowMarker(id, fillColor) {
-    // TODO (Member 4):
-    // Create an SVG <marker> with viewBox "0 0 10 10" and orient="auto-start-reverse",
-    // containing a triangular <path> filled with fillColor.
-    void fillColor;
-    return createSvgEl("marker", { id: id });
+    // refX = 10 puts the arrow tip exactly at the end of the edge path.
+    var marker = createSvgEl("marker", {
+      id: id,
+      viewBox: "0 0 10 10",
+      refX: 10,
+      refY: 5,
+      markerWidth: 7,
+      markerHeight: 7,
+      orient: "auto-start-reverse"
+    });
+    marker.appendChild(createSvgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: fillColor }));
+    return marker;
   }
 
   /**
@@ -211,6 +432,16 @@
   }
 
   /**
+   * Rounds a coordinate to 2 decimals so the SVG path text stays short.
+   *
+   * @param {number} n - Coordinate.
+   * @returns {number}
+   */
+  function r2(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  /**
    * Renders a pure inline SVG Directed Graph placing Base Set A elements evenly
    * on a circle, drawing straight arrows, curved bidirectional arcs, and outward
    * self-loops.
@@ -219,22 +450,130 @@
    * @param {Object} viewData - Output from getClosureViewData().
    */
   function renderDirectedGraph(elements, viewData) {
-    // TODO (Member 4):
-    // 1. Clear #graph-container.
-    // 2. Create <svg class="digraph-svg"> with <defs> containing #arrow-original and #arrow-added
-    //    (using buildArrowMarker + readCssToken("--color-primary" / "--color-added")).
-    // 3. Position all n elements evenly around a circle of radius `layoutRadius`.
-    // 4. Draw edges layer first (so nodes render on top):
-    //    - Self-loop (a === b): outward cubic Bezier curve ("M ... C ...").
-    //    - Bidirectional edge (both (a,b) and (b,a) exist): offset quadratic Bezier curve ("M ... Q ...").
-    //    - Single directed edge: straight line ("M ... L ...") trimmed by nodeRadius.
-    //    - Apply class "digraph-edge--added" vs "digraph-edge--original" and matching marker-end.
-    // 5. Draw nodes layer: <circle class="digraph-node-circle"> + <text class="digraph-node-label">.
-    // 6. Append the SVG to #graph-container.
-    void elements;
-    void viewData;
-    void buildArrowMarker;
-    void readCssToken;
+    var container = document.getElementById("graph-container");
+    clearContainer(container);
+
+    // Fixed drawing area; CSS scales the SVG to the card width.
+    var size = 420;
+    var center = size / 2;
+    var n = elements.length;
+    var nodeRadius = n > 8 ? 15 : 20;
+    var layoutRadius = n === 1 ? 0 : center - nodeRadius - 60;   // room for self-loops
+
+    var svg = createSvgEl("svg", {
+      "class": "digraph-svg",
+      viewBox: "0 0 " + size + " " + size,
+      role: "img",
+      "aria-label": "Directed graph of " + viewData.label + " with " + viewData.activePairs.length + " edges"
+    });
+
+    // 1. Arrowhead markers: indigo for original edges, amber for added edges.
+    var defs = createSvgEl("defs", {});
+    defs.appendChild(buildArrowMarker("arrow-original", readCssToken("--color-primary", "#3730a3")));
+    defs.appendChild(buildArrowMarker("arrow-added", readCssToken("--color-added", "#b45309")));
+    svg.appendChild(defs);
+
+    // 2. Node positions: evenly spaced on a circle, starting at the top (-90 degrees).
+    var pos = Object.create(null);
+    for (var i = 0; i < n; i++) {
+      var angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      pos[elements[i]] = {
+        x: center + layoutRadius * Math.cos(angle),
+        y: center + layoutRadius * Math.sin(angle),
+        angle: angle
+      };
+    }
+
+    var activeSet = toKeySet(viewData.activePairs);
+    var addedSet = toKeySet(viewData.addedPairs);
+
+    // 3. Edges layer (drawn first so nodes sit on top of the lines).
+    var edgeLayer = createSvgEl("g", {});
+    for (var e = 0; e < viewData.activePairs.length; e++) {
+      var pair = viewData.activePairs[e];
+      var from = pos[pair.a];
+      var to = pos[pair.b];
+      var isAdded = addedSet[makePairKey(pair.a, pair.b)] === true;
+      var d;
+
+      if (pair.a === pair.b) {
+        // Self-loop (a, a): a teardrop curve pointing away from the circle's centre.
+        var out = n === 1 ? -Math.PI / 2 : from.angle;     // outward direction
+        var spread = 0.45;                                  // half-angle of the loop's base
+        var reach = nodeRadius + 42;                        // how far the loop extends
+        var sx = from.x + nodeRadius * Math.cos(out - spread);
+        var sy = from.y + nodeRadius * Math.sin(out - spread);
+        var ex = from.x + nodeRadius * Math.cos(out + spread);
+        var ey = from.y + nodeRadius * Math.sin(out + spread);
+        var c1x = from.x + reach * Math.cos(out - spread * 1.6);
+        var c1y = from.y + reach * Math.sin(out - spread * 1.6);
+        var c2x = from.x + reach * Math.cos(out + spread * 1.6);
+        var c2y = from.y + reach * Math.sin(out + spread * 1.6);
+        d = "M " + r2(sx) + " " + r2(sy) + " C " + r2(c1x) + " " + r2(c1y) + " " +
+          r2(c2x) + " " + r2(c2y) + " " + r2(ex) + " " + r2(ey);
+      } else {
+        var dx = to.x - from.x;
+        var dy = to.y - from.y;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var ux = dx / len;
+        var uy = dy / len;
+
+        if (activeSet[makePairKey(pair.b, pair.a)]) {
+          // Bidirectional: both (a, b) and (b, a) exist, so bend each edge to its own side.
+          var bend = 28;
+          var mx = (from.x + to.x) / 2 - uy * bend;          // control point, offset sideways
+          var my = (from.y + to.y) / 2 + ux * bend;
+          var s1 = unitVector(mx - from.x, my - from.y);
+          var s2 = unitVector(mx - to.x, my - to.y);
+          d = "M " + r2(from.x + s1.x * nodeRadius) + " " + r2(from.y + s1.y * nodeRadius) +
+            " Q " + r2(mx) + " " + r2(my) + " " +
+            r2(to.x + s2.x * (nodeRadius + 2)) + " " + r2(to.y + s2.y * (nodeRadius + 2));
+        } else {
+          // Single direction: straight line trimmed so it starts and ends at the circle edges.
+          d = "M " + r2(from.x + ux * nodeRadius) + " " + r2(from.y + uy * nodeRadius) +
+            " L " + r2(to.x - ux * (nodeRadius + 2)) + " " + r2(to.y - uy * (nodeRadius + 2));
+        }
+      }
+
+      var edge = createSvgEl("path", {
+        d: d,
+        "class": isAdded ? "digraph-edge--added" : "digraph-edge--original",
+        "marker-end": isAdded ? "url(#arrow-added)" : "url(#arrow-original)"
+      });
+      var tip = createSvgEl("title", {});
+      tip.textContent = formatPair(pair) + (isAdded ? " (added by closure)" : "");
+      edge.appendChild(tip);
+      edgeLayer.appendChild(edge);
+    }
+    svg.appendChild(edgeLayer);
+
+    // 4. Nodes layer: a circle with the element name in the middle.
+    var nodeLayer = createSvgEl("g", {});
+    for (var v = 0; v < n; v++) {
+      var p = pos[elements[v]];
+      nodeLayer.appendChild(createSvgEl("circle", {
+        "class": "digraph-node-circle", cx: r2(p.x), cy: r2(p.y), r: nodeRadius
+      }));
+      var label = createSvgEl("text", { "class": "digraph-node-label", x: r2(p.x), y: r2(p.y) });
+      var name = elements[v];
+      label.textContent = name.length > 4 ? name.slice(0, 3) + "…" : name;   // keep long names inside the node
+      nodeLayer.appendChild(label);
+    }
+    svg.appendChild(nodeLayer);
+
+    container.appendChild(svg);
+  }
+
+  /**
+   * Returns the unit vector (length 1) pointing in direction (x, y).
+   *
+   * @param {number} x - X component.
+   * @param {number} y - Y component.
+   * @returns {{x: number, y: number}}
+   */
+  function unitVector(x, y) {
+    var len = Math.sqrt(x * x + y * y) || 1;
+    return { x: x / len, y: y / len };
   }
 
   /**
@@ -245,6 +584,9 @@
    * @param {string} closureKey - Active closure tab key.
    */
   function renderActiveClosure(analysis, closureKey) {
+    if (!analysis) {
+      return;
+    }
     var viewData = getClosureViewData(analysis, closureKey);
     renderClosureExplorer(viewData);
     renderAdjacencyMatrix(analysis.elements || [], viewData);
