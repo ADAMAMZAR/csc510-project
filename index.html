@@ -1,19 +1,18 @@
-<!-- CSC510 Discrete Structure Q2: Relation Properties & Closure Analyzer -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Relation Properties &amp; Closure Analyzer | CSC510</title>
+  <title>Relation properties &amp; closure analyzer | CSC510</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- ==================== WELCOME SCREEN ==================== -->
+  <!-- Welcome screen -->
   <main id="welcome-screen" class="screen" aria-labelledby="welcome-title" aria-hidden="true">
     <div class="welcome-card">
       <p class="course-label">CSC510 Discrete Structure - Question 2</p>
       <h1 id="welcome-title" class="welcome-title" tabindex="-1">
-        Relation Properties &amp; Closure Analyzer
+        Relation properties &amp; closure analyzer
       </h1>
       <p>Enter the elements of A and the ordered pairs of R, then choose <b>Analyze</b>. A failed check shows where the rule breaks.</p>
       <h2>Try a transitive closure</h2>
@@ -28,7 +27,7 @@
     </div>
   </main>
 
-  <!-- ==================== MAIN WORKSPACE SCREEN ==================== -->
+  <!-- Main workspace screen -->
   <div id="workspace-screen" class="screen screen--active" aria-hidden="false">
     <header class="topbar">
       <div class="topbar__inner">
@@ -46,15 +45,15 @@
     </header>
 
     <main class="workspace-grid">
-      <!-- ---------- LEFT COLUMN: INPUT PANEL ---------- -->
+      <!-- Left column: input panel -->
       <aside class="panel input-panel" aria-labelledby="input-panel-heading">
         <div class="panel__header">
           <h2 id="input-panel-heading" class="panel__title" tabindex="-1">Define the relation</h2>
         </div>
 
         <fieldset class="control-group">
-          <legend class="visually-hidden">Input Mode</legend>
-          <div class="mode-selector" role="radiogroup" aria-label="Input Mode">
+          <legend class="visually-hidden">Input mode</legend>
+          <div class="mode-selector" role="radiogroup" aria-label="Input mode">
             <label class="mode-option">
               <input type="radio" name="input-mode" value="manual" checked>
               <span>Manual</span>
@@ -70,7 +69,7 @@
           </div>
         </fieldset>
 
-        <!-- Conditional Preset Panel (toggled by Member 5 in app.js) -->
+        <!-- Preset panel, toggled by app.js -->
         <div id="preset-panel" class="control-group sub-panel is-hidden">
           <label for="preset-select" class="control-label">Example</label>
           <select id="preset-select" class="form-control">
@@ -83,9 +82,9 @@
           </select>
         </div>
 
-        <!-- Conditional File Upload Panel (toggled by Member 5 in app.js) -->
+        <!-- File upload panel, toggled by app.js -->
         <div id="file-panel" class="control-group sub-panel is-hidden">
-          <label for="file-upload" class="control-label">Relation File (.txt)</label>
+          <label for="file-upload" class="control-label">Relation file (.txt)</label>
           <input type="file" id="file-upload" class="form-control file-input" accept=".txt,text/plain">
           <p class="helper-text">
             Two lines: <code>A = {1, 2, 3}</code> and <code>R = {(1, 1), (1, 2)}</code>.
@@ -130,7 +129,7 @@
         </div>
 
         <div id="validation-error-box" class="alert alert--error is-hidden" role="alert">
-          <strong>Validation Error</strong>
+          <strong>Validation error</strong>
           <ul id="validation-error-list" class="error-list"></ul>
         </div>
 
@@ -147,9 +146,9 @@
         </div>
       </aside>
 
-      <!-- ---------- RIGHT COLUMN: RESULTS & VISUALIZATIONS ---------- -->
+      <!-- Right column: results and visualizations -->
       <section class="results-column" aria-labelledby="results-heading">
-        <h2 id="results-heading" class="visually-hidden">Analysis Results</h2>
+        <h2 id="results-heading" class="visually-hidden">Analysis results</h2>
 
         <div id="empty-state-panel" class="panel empty-state">
           <h3>Analyze your relation</h3>
@@ -157,15 +156,14 @@
         </div>
 
         <div id="results-container" class="results-stack is-hidden">
-          <!-- Primary Verdict Banner (populated by Member 4) -->
+          <!-- Verdict banner, populated by visualizer.js -->
           <section id="verdict-banner" class="panel verdict-box" aria-live="polite">
-
             <p id="verdict-text" class="verdict-box__text"></p>
             <div id="parsed-summary" class="verdict-box__meta"></div>
           </section>
 
-          <!-- Property Breakdown Cards (populated by Member 4) -->
-          <section class="property-grid" aria-label="Property Breakdown">
+          <!-- Property breakdown cards, populated by visualizer.js -->
+          <section class="property-grid" aria-label="Property breakdown">
             <article id="card-reflexive" class="panel property-card">
               <header class="property-card__header">
                 <div class="property-heading">
@@ -203,13 +201,13 @@
             </article>
           </section>
 
-          <!-- Closure Explorer Panel (tabs wired by Member 5, content rendered by Member 4) -->
+          <!-- Closure explorer: tabs wired by app.js, content by visualizer.js -->
           <section class="panel closure-panel" aria-labelledby="closure-heading">
             <div class="closure-panel__header">
               <div>
                 <h3 id="closure-heading" class="panel__title">Closures</h3>
               </div>
-              <div id="closure-tabs" class="tab-group" role="tablist" aria-label="Closure Views">
+              <div id="closure-tabs" class="tab-group" role="tablist" aria-label="Closure views">
                 <button type="button" id="tab-original" role="tab" class="tab-btn is-active" data-closure="original" aria-selected="true" aria-controls="closure-tabpanel" tabindex="0">
                   Original
                 </button>
@@ -231,8 +229,8 @@
             </div>
           </section>
 
-          <!-- Visual Proof Grid: Adjacency matrix + SVG Directed graph (rendered by Member 4) -->
-          <section class="visual-grid" aria-label="Visual Proof">
+          <!-- Visual proof: adjacency matrix and SVG directed graph -->
+          <section class="visual-grid" aria-label="Visual proof">
             <article class="panel visual-card">
               <header class="visual-card__header">
                 <div>
@@ -265,9 +263,9 @@
     </main>
   </div>
 
-  <!-- Module Load Order (Do not reorder) -->
+  <!-- Load order matters: parser, math engine, visualizer, app. -->
   <script src="js/parser.js"></script>
-  <script src="js/mathEngine.js"></script>
+  <script src="js/math-engine.js"></script>
   <script src="js/visualizer.js"></script>
   <script src="js/app.js"></script>
 </body>
